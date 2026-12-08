@@ -1,0 +1,1061 @@
+<title>夜航電競俱樂部</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* 版式：頂部固定的品牌列＋分頁列，玩家端與管理後台共用一條分頁軌；內容區 1240px，卡片只給陪玩、商品與面板，表格一律在可橫捲容器內 */
+:root{
+  --bg:#eceef5; --panel:#ffffff; --panel-2:#f4f5fa; --line:#d9dce9; --fg:#141a2e; --muted:#5d6488;
+  --accent:#b56a00; --accent-soft:#fdefd6; --on-accent:#ffffff;
+  --ok:#0b877a; --ok-soft:#d9f3ef; --bad:#cc3044; --bad-soft:#fce3e6;
+  --info:#3456c8; --info-soft:#e2e8fd; --wait:#7a4fe0; --wait-soft:#ece5fd;
+  --shade:rgb(20 26 46 / .07); --scrim:rgb(12 15 28 / .55);
+  --f-display:"Chakra Petch","Noto Sans TC","PingFang TC",system-ui,sans-serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:12px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1020; --panel:#161a2d; --panel-2:#1c2138; --line:#2a3052; --fg:#e8eaf6; --muted:#959cc0;
+  --accent:#ffb547; --accent-soft:#3a2b10; --on-accent:#1b1204;
+  --ok:#4fd6c8; --ok-soft:#113531; --bad:#ff7586; --bad-soft:#3d1a23;
+  --info:#8ea9ff; --info-soft:#1c2649; --wait:#b79bff; --wait-soft:#2a2050;
+  --shade:rgb(0 0 0 / .25); --scrim:rgb(4 6 14 / .7); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1020; --panel:#161a2d; --panel-2:#1c2138; --line:#2a3052; --fg:#e8eaf6; --muted:#959cc0;
+  --accent:#ffb547; --accent-soft:#3a2b10; --on-accent:#1b1204;
+  --ok:#4fd6c8; --ok-soft:#113531; --bad:#ff7586; --bad-soft:#3d1a23;
+  --info:#8ea9ff; --info-soft:#1c2649; --wait:#b79bff; --wait-soft:#2a2050;
+  --shade:rgb(0 0 0 / .25); --scrim:rgb(4 6 14 / .7); color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--panel)}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-family:var(--f-display);font-variant-numeric:tabular-nums}
+.mono{font-family:var(--f-mono);font-size:12px}
+.muted{color:var(--muted)}
+.gutter{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.inner{max-width:1240px;margin:0 auto}
+
+/* 頂部 */
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--panel);border-bottom:1px solid var(--line)}
+.tb-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:10px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto}
+.brand svg{width:34px;height:34px;flex:none}
+.brand b{display:block;font-family:var(--f-display);font-size:17px;letter-spacing:.04em;line-height:1.1}
+.brand small{color:var(--muted);font-size:11px;letter-spacing:.12em}
+.mode{display:flex;background:var(--panel-2);border:1px solid var(--line);border-radius:999px;padding:3px}
+.mode a{padding:5px 14px;border-radius:999px;text-decoration:none;font-size:13px;color:var(--muted)}
+.mode a.on{background:var(--fg);color:var(--panel)}
+.me{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.who{display:flex;align-items:center;gap:6px;font-size:13px}
+.who select{border:1px solid var(--line);background:var(--panel-2);border-radius:8px;padding:4px 6px}
+.bal{display:flex;align-items:baseline;gap:6px;text-decoration:none;background:var(--accent-soft);color:var(--fg);border-radius:8px;padding:4px 10px;font-size:12px}
+.bal b{font-family:var(--f-display);font-size:16px;color:var(--accent)}
+.tabs{border-top:1px solid var(--line)}
+.tabs .inner{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs a{position:relative;padding:11px 14px;text-decoration:none;color:var(--muted);white-space:nowrap;font-weight:500}
+.tabs a.on{color:var(--fg)}
+.tabs a.on::after{content:"";position:absolute;left:14px;right:14px;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--accent)}
+.tabs .badge{display:inline-block;min-width:18px;margin-left:6px;padding:0 5px;border-radius:9px;background:var(--wait);color:var(--panel);font-size:11px;text-align:center;line-height:18px;font-family:var(--f-display)}
+
+main{padding-block:22px 90px}
+.view-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.view-head h1{margin:0;font-size:24px;text-wrap:balance}
+.sub{margin:2px 0 0;color:var(--muted)}
+.demo-note{margin-top:28px;color:var(--muted);font-size:12px;border-top:1px dashed var(--line);padding-top:12px}
+
+/* 按鈕與表單 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:8px 14px;cursor:pointer;font-weight:500;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--bad);border-color:var(--bad-soft);background:var(--bad-soft)}
+.btn.ok{color:var(--ok);border-color:var(--ok-soft);background:var(--ok-soft)}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:8px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.field{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted);min-width:0}
+.field input,.field select,.field textarea,.input{width:100%;border:1px solid var(--line);background:var(--panel-2);border-radius:9px;padding:8px 10px;color:var(--fg);font-size:14px}
+.field textarea{min-height:70px;resize:vertical}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form-grid .full{grid-column:1/-1}
+.err{color:var(--bad);font-size:13px;min-height:1em}
+
+/* 篩選 */
+.filters{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;gap:12px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--panel-2);border-radius:999px;padding:5px 13px;cursor:pointer;font-size:13px}
+.chip.on{background:var(--fg);color:var(--panel);border-color:var(--fg)}
+.filter-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.filter-grid select{width:100%;border:1px solid var(--line);background:var(--panel-2);border-radius:8px;padding:6px 8px;font-size:13px}
+.filter-grid select:disabled{opacity:.5}
+
+/* 陪玩卡 */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.pcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:11px;cursor:pointer;transition:border-color .15s, transform .15s}
+.pcard:hover{border-color:var(--accent)}
+.pcard.off{opacity:.72}
+.pc-top{display:flex;gap:12px;align-items:center}
+.avatar{--h:200;position:relative;flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:21px;font-weight:700;color:#fff;background:linear-gradient(140deg,hsl(var(--h) 70% 58%),hsl(calc(var(--h) + 40) 65% 38%))}
+.avatar.lg{width:76px;height:76px;font-size:30px;border-radius:18px}
+.avatar.xs{width:30px;height:30px;font-size:13px;border-radius:9px}
+.avatar .dot{position:absolute;right:-3px;bottom:-3px;width:14px;height:14px;border-radius:50%;border:3px solid var(--panel);background:var(--muted)}
+.dot.online{background:var(--ok)} .dot.busy{background:var(--wait)}
+.pc-id{min-width:0;flex:1}
+.pc-name{font-weight:700;font-size:16px;display:flex;align-items:center;gap:6px}
+.sex{font-size:13px;font-weight:700}
+.sex.f{color:#e0569a} .sex.m{color:#3f8de0}
+.pc-meta{color:var(--muted);font-size:12px}
+.star{color:var(--accent);font-family:var(--f-display);font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:500;white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.st-online,.st-serving{color:var(--ok);background:var(--ok-soft)}
+.st-busy,.st-pending,.st-preparing{color:var(--wait);background:var(--wait-soft)}
+.st-offline,.st-done,.st-delivered{color:var(--muted);background:var(--panel-2)}
+.st-assigned{color:var(--info);background:var(--info-soft)}
+.st-cancelled{color:var(--bad);background:var(--bad-soft)}
+.voice{display:flex;align-items:center;gap:10px;width:100%;border:0;background:var(--panel-2);border-radius:999px;padding:6px 12px 6px 6px;cursor:pointer}
+.voice .play{width:26px;height:26px;border-radius:50%;background:var(--accent);flex:none;position:relative}
+.voice .play::after{content:"";position:absolute;left:10px;top:8px;border-left:8px solid var(--on-accent);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.voice.playing .play::after{left:8px;top:8px;width:10px;height:10px;border:0;background:linear-gradient(90deg,var(--on-accent) 0 35%,transparent 35% 65%,var(--on-accent) 65%)}
+.wave{display:flex;align-items:center;gap:2px;flex:1;height:22px}
+.wave i{display:block;width:3px;border-radius:2px;background:var(--muted);opacity:.6}
+.voice.playing .wave i{background:var(--accent);opacity:1;animation:wv .7s ease-in-out infinite alternate}
+@keyframes wv{to{transform:scaleY(.35)}}
+.voice .sec{font-family:var(--f-display);font-size:13px;color:var(--muted)}
+.pc-games{display:flex;flex-direction:column;gap:3px;font-size:13px}
+.pc-games span{display:flex;justify-content:space-between;gap:8px}
+.pc-games em{font-style:normal;color:var(--muted)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--muted)}
+.pc-foot{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:10px;border-top:1px dashed var(--line)}
+.price{color:var(--muted);font-size:12px}
+.price b{font-family:var(--f-display);font-size:22px;color:var(--accent);font-weight:700}
+.empty{grid-column:1/-1;text-align:center;padding:48px 16px;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:var(--r)}
+
+/* 點單 */
+.shop{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+.prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.prod{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:8px}
+.prod .tile{height:84px;border-radius:9px;display:flex;align-items:flex-end;justify-content:space-between;padding:8px 10px;font-weight:700;font-size:28px;color:var(--fg)}
+.tile.drink{background:var(--info-soft)} .tile.snack{background:var(--accent-soft)} .tile.hot{background:var(--bad-soft)}
+.tile small{font-size:11px;font-weight:500;color:var(--muted)}
+.prod h3{margin:0;font-size:15px}
+.prod p{margin:0;color:var(--muted);font-size:12px;min-height:2.6em}
+.prod-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
+.prod-foot b{font-family:var(--f-display);font-size:18px}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.stepper button{border:0;background:var(--panel-2);width:28px;height:28px;cursor:pointer;font-size:16px}
+.stepper span,.stepper input,.field .stepper input{width:44px;padding:0;text-align:center;font-family:var(--f-display);font-size:15px;border:0;border-radius:0;background:transparent;color:var(--fg);-moz-appearance:textfield}
+.stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.field .stepper{align-self:flex-start;background:var(--panel-2)}
+.field .stepper button{height:36px;width:36px}
+.cart{position:sticky;top:calc(env(safe-area-inset-top,0px) + 120px);background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px}
+.cart h2{margin:0;font-size:17px}
+.cart-list{display:flex;flex-direction:column;gap:10px;max-height:330px;overflow:auto}
+.cart-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;font-size:13px}
+.total-row{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--muted)}
+.total-row b{font-family:var(--f-display);font-size:24px;color:var(--fg)}
+.cart-bar{display:none}
+
+/* 充值 */
+.wallet{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;align-items:start}
+.balance-card{background:var(--fg);color:var(--panel);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden}
+.balance-card::after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;border:26px solid var(--accent);opacity:.25}
+.balance-card .big{font-family:var(--f-display);font-size:44px;font-weight:700;line-height:1}
+.balance-card .lbl{font-size:12px;opacity:.7;letter-spacing:.08em}
+.lv-badge{align-self:flex-start;background:var(--accent);color:var(--on-accent);border-radius:6px;padding:2px 10px;font-weight:700;font-size:13px}
+.progress{height:6px;background:rgb(127 127 127 / .3);border-radius:3px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--accent)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.panel h2{margin:0 0 12px;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tier{border:1.5px solid var(--line);background:var(--panel-2);border-radius:11px;padding:12px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.tier b{font-family:var(--f-display);font-size:22px}
+.tier span{font-size:12px;color:var(--ok);font-weight:500}
+.tier span.none{color:var(--muted)}
+.tier.on{border-color:var(--accent);background:var(--accent-soft)}
+.pay-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:14px}
+.pay-row .field{flex:1;min-width:150px}
+
+/* 訂單 */
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.olist{display:flex;flex-direction:column;gap:10px}
+.ocard{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
+.ocard .kind{width:44px;min-width:44px;white-space:nowrap;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:13px}
+.kind.play{background:var(--accent-soft);color:var(--accent)} .kind.shop{background:var(--info-soft);color:var(--info)}
+.ocard h3{margin:0 0 2px;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ocard .meta{color:var(--muted);font-size:12px}
+.ocard .right{text-align:right;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.ocard .right b{font-family:var(--f-display);font-size:18px}
+.actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+
+/* 後台 */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.kpi .lbl{color:var(--muted);font-size:12px;letter-spacing:.04em}
+.kpi .val{font-family:var(--f-display);font-size:28px;font-weight:700;line-height:1.25}
+.kpi .delta{font-size:12px}
+.up{color:var(--ok)} .down{color:var(--bad)}
+.kpi.alert{border-color:var(--wait)}
+.kpi.alert .val{color:var(--wait)}
+.dash{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
+.dash .wide{grid-column:1/-1}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{fill:var(--muted);font-size:11px;font-family:var(--f-display)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.rank-list{display:flex;flex-direction:column;gap:12px}
+.rank-item{display:grid;grid-template-columns:22px 30px minmax(0,1fr) auto;gap:10px;align-items:center}
+.rank-item .no{font-family:var(--f-display);color:var(--muted);font-weight:700}
+.rank-item:first-child .no{color:var(--accent)}
+.bar{height:5px;background:var(--panel-2);border-radius:3px;margin-top:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.bar.info i{background:var(--info)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.toolbar .input{width:auto;min-width:180px;flex:0 1 240px}
+.toolbar select{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 8px}
+.table-wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:13px}
+th{text-align:left;font-weight:500;color:var(--muted);font-size:12px;letter-spacing:.04em;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--panel-2);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right}
+td .num{font-size:14px}
+.cell-user{display:flex;gap:9px;align-items:center;min-width:120px}
+.cell-user b{display:block}
+.inline-select{border:1px solid var(--line);background:var(--panel-2);border-radius:7px;padding:3px 6px;font-size:12px}
+.switch{position:relative;display:inline-block;width:38px;height:22px;flex:none}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch span{position:absolute;inset:0;border-radius:11px;background:var(--line);cursor:pointer;transition:background .15s}
+.switch span::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--panel);transition:transform .15s}
+.switch input:checked + span{background:var(--ok)}
+.switch input:checked + span::after{transform:translateX(16px)}
+.switch input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
+.low{color:var(--bad);font-weight:700}
+.tier-table input{width:100px;border:1px solid var(--line);background:var(--panel-2);border-radius:7px;padding:5px 8px}
+
+/* 彈窗 */
+.modal{position:fixed;inset:0;z-index:50;background:var(--scrim);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.modal-card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;width:min(560px,100%);max-height:100%;overflow:auto;padding:22px;box-shadow:0 20px 60px var(--shade)}
+.modal-card.wide{width:min(720px,100%)}
+.modal-card h2{margin:0 0 14px;font-size:19px;padding-right:30px}
+.x{position:absolute;right:12px;top:12px;width:32px;height:32px;border-radius:50%;border:0;background:var(--panel-2);cursor:pointer;font-size:18px;line-height:1}
+.detail-head{display:flex;gap:16px;align-items:center;margin-bottom:14px}
+.detail-head h2{margin:0}
+.bio{margin:0 0 14px;color:var(--fg)}
+.games-table{display:grid;grid-template-columns:1fr auto;gap:6px 16px;font-size:14px;margin-bottom:14px;background:var(--panel-2);border-radius:10px;padding:12px 14px}
+.reviews{display:flex;flex-direction:column;gap:8px;margin:12px 0 16px}
+.review{border-left:3px solid var(--line);padding:2px 0 2px 10px;font-size:13px}
+.summary{background:var(--panel-2);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:13px;margin-top:4px}
+.summary div{display:flex;justify-content:space-between;gap:10px}
+.summary .grand{border-top:1px dashed var(--line);padding-top:8px;margin-top:2px;font-size:14px}
+.summary .grand b{font-family:var(--f-display);font-size:24px;color:var(--accent)}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+.cand{display:flex;flex-direction:column;gap:8px;max-height:360px;overflow:auto}
+.cand label{display:grid;grid-template-columns:auto 30px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer}
+.cand label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.cand label.dis{opacity:.5;cursor:not-allowed}
+.game-pick{display:flex;flex-direction:column;gap:8px}
+.game-pick .gp{display:grid;grid-template-columns:auto 1fr 150px;gap:10px;align-items:center;font-size:14px;color:var(--fg)}
+.stars{display:flex;gap:4px}
+.stars button{border:0;background:none;font-size:28px;cursor:pointer;color:var(--line);padding:0 2px}
+.stars button.on{color:var(--accent)}
+
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translateX(-50%);z-index:60;background:var(--fg);color:var(--panel);border-radius:10px;padding:10px 16px;font-size:14px;box-shadow:0 10px 30px var(--shade);max-width:calc(100% - 32px)}
+
+@media (max-width:980px){
+  .shop,.wallet,.dash{grid-template-columns:minmax(0,1fr)}
+  .cart{position:static}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .filter-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tiers{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .form-grid{grid-template-columns:minmax(0,1fr)}
+  .ocard{grid-template-columns:auto minmax(0,1fr)}
+  .ocard .right{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center;text-align:left}
+  .cart-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--panel);border-top:1px solid var(--line);padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));justify-content:space-between;align-items:center}
+  .me .who span{display:none}
+  .game-pick .gp{grid-template-columns:auto 1fr;}
+  .game-pick .gp select{grid-column:2}
+}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div id="app"></div>
+<div id="modal" class="modal" hidden><div class="modal-card" role="dialog" aria-modal="true"><button class="x" type="button" data-act="close-modal" aria-label="關閉">×</button><div id="modal-body"></div></div></div>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script>
+/* ========= 固定設定 ========= */
+const KEY='yehang-esports-club-v1';
+const GAMES=[
+  {id:'wz',name:'王者榮耀',unit:'局',base:25,ranks:['鑽石','星耀','最強王者','榮耀王者']},
+  {id:'lol',name:'英雄聯盟',unit:'局',base:35,ranks:['鉑金','翡翠','鑽石','大師','宗師','王者']},
+  {id:'val',name:'無畏契約',unit:'局',base:40,ranks:['白金','鑽石','超凡入聖','神話','輻能戰魂']},
+  {id:'hp',name:'和平精英',unit:'局',base:20,ranks:['星鑽','皇冠','王牌','無敵戰神']},
+  {id:'chat',name:'娛樂陪聊',unit:'小時',base:30,ranks:['不限']}
+];
+const LEVELS=[{name:'青銅會員',short:'青銅',min:0,disc:1},{name:'白銀會員',short:'白銀',min:500,disc:.98},{name:'黃金會員',short:'黃金',min:2000,disc:.95},{name:'黑金會員',short:'黑金',min:5000,disc:.9}];
+const SEATS=[...Array.from({length:24},(_,i)=>'A'+String(i+1).padStart(2,'0')),...Array.from({length:6},(_,i)=>'V'+String(i+1).padStart(2,'0')),...Array.from({length:4},(_,i)=>'T'+String(i+1).padStart(2,'0'))];
+const SEAT_GROUP=s=>s[0]==='A'?'大廳電競位':s[0]==='V'?'雙人包廂':'五排房';
+const P_ST={online:'在線可接',busy:'服務中',offline:'離線'};
+const O_ST={pending:'待派單',assigned:'已派單',serving:'服務中',done:'已完成',cancelled:'已取消',preparing:'備餐中',delivered:'已送達'};
+const L_T={recharge:'充值',spend:'消費',refund:'退款',adjust:'人工調整'};
+const CATS={drink:'飲品',snack:'零食',hot:'熱食'};
+const FRONT_TABS=[['players','找陪玩'],['shop','店內點單'],['wallet','充值'],['orders','我的訂單']];
+const ADMIN_TABS=[['admin','數據概覽'],['admin-orders','訂單管理'],['admin-players','陪玩管理'],['admin-members','會員管理'],['admin-products','商品管理'],['admin-finance','充值與流水']];
+const DAY=864e5;
+
+/* ========= 小工具 ========= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2=n=>Math.round(n*100)/100;
+const money=n=>'¥'+r2(n).toLocaleString('zh-TW',{maximumFractionDigits:2});
+const pad=n=>String(n).padStart(2,'0');
+const sod=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
+const fmtT=t=>{const d=new Date(t);return `${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const fmtD=t=>{const d=new Date(t);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const ymd=t=>{const d=new Date(t);return String(d.getFullYear()).slice(2)+pad(d.getMonth()+1)+pad(d.getDate())};
+const gameOf=id=>GAMES.find(g=>g.id===id);
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ========= 狀態 ========= */
+let S;
+const ui={f:{game:'all',rank:'all',gender:'all',price:'all',status:'all',sort:'smart'},shopCat:'all',tierSel:1,orderTab:'all',aoStatus:'active',aoType:'all',aoQ:'',memberQ:'',ledgerType:'all',ledgerQ:''};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);if(d&&d.v===1){S=d;return}}}catch(e){}S=seed();save()}
+function nextId(prefix,t){S.seq=(S.seq||0)+1;return prefix+ymd(t||Date.now())+String(S.seq).padStart(4,'0')}
+
+const playerById=id=>S.players.find(p=>p.id===id);
+const memberById=id=>S.members.find(m=>m.id===id);
+const productById=id=>S.products.find(p=>p.id===id);
+const me=()=>memberById(S.me)||S.members[0];
+function levelIdx(m){if(m.lvOverride!=null&&m.lvOverride!=='')return +m.lvOverride;let i=0;LEVELS.forEach((l,k)=>{if(m.totalRecharge>=l.min)i=k});return i}
+const levelOf=m=>LEVELS[levelIdx(m)];
+function bonusFor(pay){let b=0;[...S.tiers].sort((a,b)=>a.pay-b.pay).forEach(t=>{if(pay>=t.pay)b=t.bonus});return b}
+
+/* ========= 示範資料 ========= */
+function seed(){
+  const r=rng(20261208), now=Date.now(), today=sod(now);
+  const pick=a=>a[Math.floor(r()*a.length)];
+  const players=[
+    {id:'p1',name:'阿柒',gender:'f',games:[{g:'wz',rank:'榮耀王者'},{g:'chat',rank:'不限'}],price:38,rating:4.9,orders:1203,tags:['聲音甜','技術帶飛','不罵人'],status:'online',voice:12,bio:'國服前百打野，會帶節奏也會陪聊。輸了不甩鍋，贏了一起截圖。',hue:330,listed:true},
+    {id:'p2',name:'北辰',gender:'m',games:[{g:'lol',rank:'宗師'},{g:'val',rank:'神話'}],price:58,rating:4.8,orders:864,tags:['指揮型','意識好','可教學'],status:'online',voice:15,bio:'打野和中路都能補位，擅長小地圖意識教學，想上分或想學都可以。',hue:215,listed:true},
+    {id:'p3',name:'檸檬不酸',gender:'f',games:[{g:'hp',rank:'王牌'},{g:'chat',rank:'不限'}],price:28,rating:4.7,orders:532,tags:['開朗','會唱歌','新手友好'],status:'busy',voice:9,bio:'和平精英醫療兵專業戶，跑圈路線熟，空檔可以點歌。',hue:52,listed:true},
+    {id:'p4',name:'夜行貓',gender:'m',games:[{g:'val',rank:'輻能戰魂'}],price:88,rating:5.0,orders:412,tags:['退役選手','槍法硬','上分'],status:'online',voice:18,bio:'前職業隊決鬥位，主打上分和覆盤。報點清楚，不會讓你一個人打。',hue:265,listed:true},
+    {id:'p5',name:'糯米糰',gender:'f',games:[{g:'wz',rank:'最強王者'},{g:'hp',rank:'皇冠'}],price:30,rating:4.8,orders:760,tags:['輔助位','溫柔','準時'],status:'offline',voice:11,bio:'專職輔助，跟著你走。每天晚上八點後上線。',hue:12,listed:true},
+    {id:'p6',name:'白夜',gender:'m',games:[{g:'lol',rank:'王者'},{g:'wz',rank:'榮耀王者'}],price:98,rating:4.9,orders:1530,tags:['國服高分','冷靜','穩'],status:'busy',voice:14,bio:'雙修高分，節奏穩，適合衝段的老闆。下單請備註想打的位置。',hue:190,listed:true},
+    {id:'p7',name:'七月半糖',gender:'f',games:[{g:'chat',rank:'不限'},{g:'lol',rank:'鑽石'}],price:32,rating:4.6,orders:298,tags:['陪聊','煙嗓','夜貓子'],status:'online',voice:20,bio:'晚上睡不著的話來聊聊，也可以一起打兩把大亂鬥。',hue:300,listed:true},
+    {id:'p8',name:'鹿鳴',gender:'m',games:[{g:'hp',rank:'無敵戰神'}],price:45,rating:4.7,orders:645,tags:['剛槍','車技好','帶飛'],status:'online',voice:10,bio:'喜歡落點剛槍，決賽圈心態穩。開車技術全店第一。',hue:140,listed:true},
+    {id:'p9',name:'星野',gender:'f',games:[{g:'val',rank:'超凡入聖'},{g:'lol',rank:'大師'}],price:52,rating:4.8,orders:389,tags:['可開麥','冷門英雄','愛笑'],status:'online',voice:13,bio:'控場和哨位都會，冷門英雄玩得很熟，打起來不無聊。',hue:350,listed:true},
+    {id:'p10',name:'可樂加冰',gender:'m',games:[{g:'wz',rank:'星耀'},{g:'chat',rank:'不限'}],price:22,rating:4.5,orders:187,tags:['新人','性價比','好相處'],status:'offline',voice:8,bio:'新來的陪玩，價格友好，陪你慢慢上星。',hue:25,listed:true},
+    {id:'p11',name:'南風',gender:'f',games:[{g:'hp',rank:'王牌'},{g:'wz',rank:'榮耀王者'}],price:42,rating:4.9,orders:921,tags:['雙修','嘴甜','節奏好'],status:'online',voice:16,bio:'兩款都能帶，聲音好聽是附贈的，技術才是重點。',hue:165,listed:true},
+    {id:'p12',name:'江小魚',gender:'m',games:[{g:'lol',rank:'大師'},{g:'val',rank:'神話'}],price:48,rating:4.7,orders:503,tags:['覆盤分析','可教學'],status:'offline',voice:12,bio:'本月休假中，暫時下架。',hue:235,listed:false}
+  ];
+  const pool=['技術很好，帶我連勝五把','聲音好聽，全程不冷場','很準時，下次還點','耐心教我走位，學到了','報點清楚，配合舒服','人很好，輸了也不急'];
+  const who=['晚風不晚','Kiki','大頭','小滿','阿哲','老王不摸魚'];
+  players.forEach(p=>{p.ratingCount=Math.round(p.orders*.6);p.reviews=[0,1,2].map(()=>({who:pick(who),stars:r()<.8?5:4,text:pick(pool)}))});
+  const members=[
+    {id:'m1',nick:'夜貓子',phone:'138****2046',balance:1280,totalRecharge:2300,totalSpend:1960,joined:today-116*DAY},
+    {id:'m2',nick:'晚風不晚',phone:'186****7731',balance:356,totalRecharge:600,totalSpend:310,joined:today-74*DAY},
+    {id:'m3',nick:'Kiki',phone:'159****0912',balance:2450,totalRecharge:5600,totalSpend:3820,joined:today-201*DAY},
+    {id:'m4',nick:'老王不摸魚',phone:'131****5508',balance:48,totalRecharge:200,totalSpend:166,joined:today-30*DAY},
+    {id:'m5',nick:'大頭',phone:'177****3320',balance:720,totalRecharge:1500,totalSpend:905,joined:today-95*DAY},
+    {id:'m6',nick:'一顆蛋撻',phone:'150****8867',balance:0,totalRecharge:100,totalSpend:100,joined:today-12*DAY},
+    {id:'m7',nick:'阿哲',phone:'135****6619',balance:1890,totalRecharge:3200,totalSpend:1580,joined:today-160*DAY},
+    {id:'m8',nick:'小滿',phone:'189****4402',balance:410,totalRecharge:800,totalSpend:452,joined:today-48*DAY}
+  ];
+  members.forEach(m=>m.lvOverride=null);
+  const products=[
+    {id:'g1',name:'冰美式',cat:'drink',price:18,stock:40,listed:true,desc:'雙份濃縮，熬夜上分必備'},
+    {id:'g2',name:'生椰拿鐵',cat:'drink',price:22,stock:30,listed:true,desc:'椰奶加濃縮，少糖'},
+    {id:'g3',name:'檸檬紅茶',cat:'drink',price:12,stock:50,listed:true,desc:'現泡紅茶，手打檸檬'},
+    {id:'g4',name:'可樂',cat:'drink',price:6,stock:96,listed:true,desc:'330ml 冰鎮罐裝'},
+    {id:'g5',name:'能量飲料',cat:'drink',price:8,stock:6,listed:true,desc:'250ml，含牛磺酸'},
+    {id:'g6',name:'礦泉水',cat:'drink',price:3,stock:120,listed:true,desc:'550ml'},
+    {id:'g7',name:'薯片',cat:'snack',price:9,stock:35,listed:true,desc:'原味大包，附一次性手套'},
+    {id:'g8',name:'辣條',cat:'snack',price:5,stock:60,listed:true,desc:'經典麻辣味'},
+    {id:'g9',name:'牛肉乾',cat:'snack',price:15,stock:20,listed:true,desc:'五香味，獨立小包不沾手'},
+    {id:'g10',name:'每日堅果',cat:'snack',price:12,stock:4,listed:true,desc:'七種堅果果乾'},
+    {id:'g11',name:'紅燒牛肉泡麵',cat:'hot',price:10,stock:45,listed:true,desc:'可加蛋加腸，備註即可'},
+    {id:'g12',name:'炸雞塊',cat:'hot',price:18,stock:25,listed:true,desc:'現炸八塊，附番茄醬'},
+    {id:'g13',name:'手抓餅',cat:'hot',price:12,stock:30,listed:true,desc:'加蛋加生菜'},
+    {id:'g14',name:'關東煮',cat:'hot',price:16,stock:0,listed:false,desc:'冬季限定，今日備料中'}
+  ];
+  const tiers=[{pay:50,bonus:0},{pay:100,bonus:5},{pay:200,bonus:20},{pay:500,bonus:60},{pay:1000,bonus:150},{pay:2000,bonus:400}];
+  S={v:1,seq:0,me:'m1',players,members,products,tiers,orders:[],ledger:[],cart:{}};
+  const listed=players.filter(p=>p.listed);
+  const ledgerPush=(o)=>S.ledger.push({id:nextId('LS',o.t),...o,after:null});
+  for(let d=6;d>=0;d--){
+    const day=today-d*DAY;
+    const nPlay=5+Math.floor(r()*6), nShop=5+Math.floor(r()*5), nRc=2+Math.floor(r()*3);
+    const tAt=()=>{let t=d===0?day+r()*Math.max(now-day,6e4):day+(12+r()*13)*36e5;return Math.min(t,now-6e4)};
+    for(let i=0;i<nPlay;i++){
+      const t=tAt(), p=pick(listed.filter(x=>x.id!=='p3'&&x.id!=='p6')), gm=pick(p.games), g=gameOf(gm.g), m=pick(members);
+      const qty=1+Math.floor(r()*(g.unit==='小時'?3:4)), disc=levelOf(m).disc;
+      let status=d>0?(r()<.9?'done':'cancelled'):(now-t<75*60e3?pick(['pending','assigned']):(r()<.85?'done':'cancelled'));
+      const pid=status==='pending'?null:p.id, unit=status==='pending'?g.base:p.price;
+      const o={id:nextId('PW',t),type:'play',mid:m.id,pid,game:g.id,rankReq:status==='pending'?'不限':null,qty,unit,disc,total:r2(unit*qty*disc),status,t,seat:pick(SEATS),note:'',rated:true};
+      S.orders.push(o);ledgerPush({mid:m.id,type:'spend',amount:-o.total,t,ref:o.id,note:'陪玩下單'});
+      if(status==='cancelled')ledgerPush({mid:m.id,type:'refund',amount:o.total,t:t+6e5,ref:o.id,note:'訂單取消退款'});
+    }
+    for(let i=0;i<nShop;i++){
+      const t=tAt(), m=pick(members), n=1+Math.floor(r()*3), items=[];
+      for(let k=0;k<n;k++){const pr=pick(products.filter(x=>x.listed));const ex=items.find(x=>x.id===pr.id);if(ex)ex.qty++;else items.push({id:pr.id,name:pr.name,price:pr.price,qty:1+Math.floor(r()*2)})}
+      const total=items.reduce((s,x)=>s+x.price*x.qty,0);
+      const status=d===0&&now-t<20*60e3?'preparing':(r()<.95?'delivered':'cancelled');
+      const o={id:nextId('DC',t),type:'shop',mid:m.id,items,total,status,t,seat:pick(SEATS),note:''};
+      S.orders.push(o);ledgerPush({mid:m.id,type:'spend',amount:-total,t,ref:o.id,note:'店內點單'});
+      if(status==='cancelled')ledgerPush({mid:m.id,type:'refund',amount:total,t:t+3e5,ref:o.id,note:'訂單取消退款'});
+    }
+    for(let i=0;i<nRc;i++){
+      const t=tAt(), m=pick(members), tier=pick(tiers.slice(0,5));
+      ledgerPush({mid:m.id,type:'recharge',pay:tier.pay,bonus:tier.bonus,amount:tier.pay+tier.bonus,t,ref:nextId('CZ',t),note:'模擬付款'});
+    }
+  }
+  // 兩位服務中的陪玩各帶一張進行中訂單
+  [['p3','hp',3,'m2','A07'],['p6','lol',2,'m3','V02']].forEach(([pid,gid,qty,mid,seat],i)=>{
+    const p=playerById(pid), m=memberById(mid), t=now-(25+i*15)*60e3, disc=levelOf(m).disc;
+    const o={id:nextId('PW',t),type:'play',mid,pid,game:gid,qty,unit:p.price,disc,total:r2(p.price*qty*disc),status:'serving',t,seat,note:i?'想打打野位':'',rated:false};
+    S.orders.push(o);S.ledger.push({id:nextId('LS',t),mid,type:'spend',amount:-o.total,t,ref:o.id,note:'陪玩下單',after:null});
+  });
+  S.orders.sort((a,b)=>b.t-a.t);S.ledger.sort((a,b)=>b.t-a.t);
+  return S;
+}
+
+/* ========= 路由與外框 ========= */
+const route=()=>{const h=location.hash.slice(1);return [...FRONT_TABS,...ADMIN_TABS].some(t=>t[0]===h)?h:'players'};
+function render(){
+  const rt=route(), admin=rt.startsWith('admin'), m=me(), lv=levelOf(m);
+  const pending=S.orders.filter(o=>o.status==='pending').length;
+  const tabs=(admin?ADMIN_TABS:FRONT_TABS).map(([id,label])=>`<a href="#${id}" class="${rt===id?'on':''}">${label}${id==='admin-orders'&&pending?`<span class="badge">${pending}</span>`:''}</a>`).join('');
+  const right=admin
+    ?`<span class="pill st-online">店長 · 值班中</span>`
+    :`<label class="who"><span class="muted">目前會員</span><select id="me-select" data-change="me" aria-label="切換目前會員">${S.members.map(x=>`<option value="${x.id}" ${x.id===m.id?'selected':''}>${esc(x.nick)}</option>`).join('')}</select></label>
+      <a class="bal" href="#wallet">${lv.short} · 餘額 <b>${money(m.balance)}</b></a>`;
+  $('#app').innerHTML=`
+  <header class="topbar">
+    <div class="gutter"><div class="inner tb-row">
+      <a class="brand" href="#players" aria-label="夜航電競俱樂部首頁">
+        <svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="var(--fg)"/><path d="M8 24 L17 8 L26 24 L17 19 Z" fill="var(--accent)"/></svg>
+        <span><b>夜航電競</b><small>俱樂部系統</small></span>
+      </a>
+      <nav class="mode" aria-label="切換玩家端或管理後台"><a href="#players" class="${admin?'':'on'}">玩家端</a><a href="#admin" class="${admin?'on':''}">管理後台</a></nav>
+      <div class="me">${right}</div>
+    </div></div>
+    <nav class="tabs gutter" aria-label="分頁"><div class="inner">${tabs}</div></nav>
+  </header>
+  <main class="gutter"><div class="inner" id="view">${VIEWS[rt]()}
+    <p class="demo-note">示範系統：所有陪玩、會員與訂單都是虛構資料，充值為模擬付款，不會扣真實金額。資料只存在這個瀏覽器裡，可在「充值與流水」頁還原。</p>
+  </div></main>
+  ${rt==='shop'?cartBar():''}`;
+}
+
+/* ========= 玩家端：找陪玩 ========= */
+const PRICE_BANDS={all:'全部價格',a:'¥30 以下',b:'¥31–50',c:'¥51–80',d:'¥80 以上'};
+const inBand=(p,b)=>b==='all'||(b==='a'&&p<=30)||(b==='b'&&p>30&&p<=50)||(b==='c'&&p>50&&p<=80)||(b==='d'&&p>80);
+function filteredPlayers(){
+  const f=ui.f;
+  let list=S.players.filter(p=>p.listed)
+    .filter(p=>f.game==='all'||p.games.some(g=>g.g===f.game&&(f.rank==='all'||g.rank===f.rank)))
+    .filter(p=>f.gender==='all'||p.gender===f.gender)
+    .filter(p=>inBand(p.price,f.price))
+    .filter(p=>f.status==='all'||p.status===f.status);
+  const stw={online:0,busy:1,offline:2};
+  const sorts={smart:(a,b)=>stw[a.status]-stw[b.status]||b.rating*Math.log(b.orders+2)-a.rating*Math.log(a.orders+2),rating:(a,b)=>b.rating-a.rating,low:(a,b)=>a.price-b.price,high:(a,b)=>b.price-a.price,orders:(a,b)=>b.orders-a.orders};
+  return list.sort(sorts[f.sort]);
+}
+function waveBars(p){let h='';for(let i=0;i<18;i++){const v=6+((p.hue*7+i*37)%15);h+=`<i style="height:${v}px;animation-delay:${(i%6)*.09}s"></i>`}return h}
+function voiceBtn(p){return `<button type="button" class="voice" data-act="voice" data-id="${p.id}" aria-label="播放 ${esc(p.name)} 的語音介紹"><span class="play"></span><span class="wave">${waveBars(p)}</span><span class="sec">${p.voice}″</span></button>`}
+const avatar=(p,size='')=>`<div class="avatar ${size}" style="--h:${p.hue}" aria-hidden="true">${esc([...p.name][0])}${size==='xs'?'':`<i class="dot ${p.status}"></i>`}</div>`;
+const sexMark=g=>g==='f'?'<span class="sex f" title="女">♀</span>':'<span class="sex m" title="男">♂</span>';
+const unitOf=p=>p.games.every(g=>gameOf(g.g).unit==='小時')?'小時':'局';
+function playerCard(p){
+  return `<article class="pcard ${p.status==='offline'?'off':''}" data-act="player-detail" data-id="${p.id}" tabindex="0" aria-label="${esc(p.name)} 的資料">
+    <div class="pc-top">${avatar(p)}
+      <div class="pc-id"><div class="pc-name">${esc(p.name)} ${sexMark(p.gender)}</div>
+        <div class="pc-meta"><span class="star">★ ${p.rating.toFixed(1)}</span> · 已接 <span class="num">${p.orders.toLocaleString()}</span> 單</div></div>
+      <span class="pill st-${p.status}">${P_ST[p.status]}</span></div>
+    ${voiceBtn(p)}
+    <div class="pc-games">${p.games.map(g=>`<span>${gameOf(g.g).name}<em>${esc(g.rank)}</em></span>`).join('')}</div>
+    <div class="tags">${p.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+    <div class="pc-foot"><div class="price"><b>${money(p.price)}</b> / ${unitOf(p)}</div>
+      <button type="button" class="btn primary sm" data-act="order-player" data-id="${p.id}" ${p.status==='offline'?'disabled':''}>${p.status==='offline'?'離線中':'下單'}</button></div>
+  </article>`;
+}
+function vPlayers(){
+  const f=ui.f, g=gameOf(f.game), list=filteredPlayers();
+  const online=S.players.filter(p=>p.listed&&p.status==='online').length;
+  const opt=(o,v)=>Object.entries(o).map(([k,l])=>`<option value="${k}" ${k===v?'selected':''}>${l}</option>`).join('');
+  return `<section class="view-head"><div><h1>找陪玩</h1><p class="sub">現在有 ${online} 位陪玩在線可接，下單後到座位開黑</p></div>
+    <button type="button" class="btn" data-act="quick-dispatch">不想挑？讓店長派單</button></section>
+  <div class="filters">
+    <div class="chips" role="group" aria-label="按遊戲篩選">${[['all','全部遊戲'],...GAMES.map(x=>[x.id,x.name])].map(([id,n])=>`<button type="button" class="chip ${f.game===id?'on':''}" data-act="f-game" data-id="${id}">${n}</button>`).join('')}</div>
+    <div class="filter-grid">
+      <label class="field">段位<select id="f-rank" data-change="f-rank" ${g?'':'disabled'}><option value="all">${g?'全部段位':'先選遊戲'}</option>${g?g.ranks.map(x=>`<option ${x===f.rank?'selected':''}>${x}</option>`).join(''):''}</select></label>
+      <label class="field">性別<select id="f-gender" data-change="f-gender">${opt({all:'不限',f:'女生',m:'男生'},f.gender)}</select></label>
+      <label class="field">價格<select id="f-price" data-change="f-price">${opt(PRICE_BANDS,f.price)}</select></label>
+      <label class="field">狀態<select id="f-status" data-change="f-status">${opt({all:'全部狀態',...P_ST},f.status)}</select></label>
+      <label class="field">排序<select id="f-sort" data-change="f-sort">${opt({smart:'綜合推薦',rating:'評分最高',orders:'接單最多',low:'價格低到高',high:'價格高到低'},f.sort)}</select></label>
+    </div>
+  </div>
+  <div class="pgrid">${list.length?list.map(playerCard).join(''):`<div class="empty">沒有符合條件的陪玩，放寬段位或價格試試，或讓店長幫你派單。</div>`}</div>`;
+}
+function playerDetail(id){
+  const p=playerById(id);if(!p)return;
+  openModal(`<div class="detail-head">${avatar(p,'lg')}<div><h2>${esc(p.name)} ${sexMark(p.gender)}</h2>
+      <div class="pc-meta"><span class="star">★ ${p.rating.toFixed(1)}</span> · 已接 ${p.orders.toLocaleString()} 單 · <span class="pill st-${p.status}">${P_ST[p.status]}</span></div></div></div>
+    ${voiceBtn(p)}<p class="muted" style="font-size:12px;margin:4px 0 12px">語音介紹位（示範，不播放聲音）</p>
+    <p class="bio">${esc(p.bio)}</p>
+    <div class="games-table">${p.games.map(g=>`<span>${gameOf(g.g).name}</span><b>${esc(g.rank)}</b>`).join('')}</div>
+    <div class="tags">${p.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+    <div class="reviews">${(p.reviews||[]).slice(-3).reverse().map(v=>`<div class="review"><span class="star">${'★'.repeat(v.stars)}</span> <b>${esc(v.who)}</b><br>${esc(v.text)}</div>`).join('')||'<span class="muted">還沒有評價</span>'}</div>
+    <div class="modal-actions"><div class="price" style="margin-right:auto"><b>${money(p.price)}</b> / ${unitOf(p)}</div>
+      <button type="button" class="btn primary" data-act="order-player" data-id="${p.id}" ${p.status==='offline'?'disabled':''}>${p.status==='offline'?'目前離線':'立即下單'}</button></div>`);
+}
+function seatSelect(id){return `<select id="${id}" name="seat">${['大廳電競位','雙人包廂','五排房'].map(gp=>`<optgroup label="${gp}">${SEATS.filter(s=>SEAT_GROUP(s)===gp).map(s=>`<option>${s}</option>`).join('')}</optgroup>`).join('')}</select>`}
+function orderForm(id){
+  const p=playerById(id);if(!p)return;
+  openModal(`<h2>向 ${esc(p.name)} 下單</h2>
+  <form data-form="play-order" data-live="play-sum" novalidate>
+    <input type="hidden" name="pid" value="${p.id}">
+    <div class="form-grid">
+      <label class="field">遊戲<select id="o-game" name="game">${p.games.map(g=>`<option value="${g.g}">${gameOf(g.g).name}（${esc(g.rank)}）</option>`).join('')}</select></label>
+      <label class="field">數量<span class="stepper"><button type="button" data-act="step" data-target="o-qty" data-d="-1" aria-label="減少">−</button><input id="o-qty" name="qty" type="number" min="1" max="10" value="2" inputmode="numeric"><button type="button" data-act="step" data-target="o-qty" data-d="1" aria-label="增加">+</button></span></label>
+      <label class="field">開始時間<select id="o-when" name="when"><option value="0">到座後立即開始</option><option value="30">30 分鐘後</option><option value="60">1 小時後</option><option value="120">2 小時後</option></select></label>
+      <label class="field">座位號${seatSelect('o-seat')}</label>
+      <label class="field full">備註<textarea id="o-note" name="note" placeholder="例如：想打輔助位、需要開麥"></textarea></label>
+    </div>
+    <div class="summary" id="play-sum"></div>
+    <p class="err" id="o-err"></p>
+    <div class="modal-actions"><button type="button" class="btn" data-act="close-modal">再看看</button><button type="submit" class="btn primary">確認並用餘額付款</button></div>
+  </form>`);
+  updatePlaySum();
+}
+function calcPlay(form){
+  const p=playerById(form.pid.value), g=gameOf(form.game.value);
+  const qty=Math.max(1,Math.min(10,parseInt(form.qty.value)||1)), lv=levelOf(me());
+  const sub=p.price*qty, total=r2(sub*lv.disc);
+  return {p,g,qty,lv,sub,total};
+}
+function updatePlaySum(){
+  const form=document.querySelector('form[data-form="play-order"]');if(!form)return;
+  const c=calcPlay(form), bal=me().balance;
+  $('#play-sum').innerHTML=`<div><span>單價</span><span class="num">${money(c.p.price)} / ${c.g.unit}</span></div>
+    <div><span>數量</span><span class="num">${c.qty} ${c.g.unit}</span></div>
+    <div><span>${c.lv.name}折扣</span><span class="num">${c.lv.disc<1?(c.lv.disc*10).toFixed(1).replace('.0','')+' 折，省 '+money(c.sub-c.total):'無'}</span></div>
+    <div class="grand"><span>應付總額</span><b>${money(c.total)}</b></div>
+    <div><span>付款後餘額</span><span class="num ${bal<c.total?'down':''}">${bal<c.total?'餘額不足':money(bal-c.total)}</span></div>`;
+}
+function dispatchForm(){
+  const opts=GAMES.map(g=>`<option value="${g.id}">${g.name}（基礎價 ${money(g.base)}/${g.unit}）</option>`).join('');
+  openModal(`<h2>讓店長派單</h2><p class="sub" style="margin:-6px 0 14px">說清楚想玩什麼，店長會從在線陪玩裡挑一位合適的派給你，按遊戲基礎價計費。</p>
+  <form data-form="dispatch-order" data-live="dispatch-sum" novalidate>
+    <div class="form-grid">
+      <label class="field">遊戲<select id="d-game" name="game" data-change="d-game">${opts}</select></label>
+      <label class="field">段位要求<select id="d-rank" name="rank"><option>不限</option>${GAMES[0].ranks.map(x=>`<option>${x}以上</option>`).join('')}</select></label>
+      <label class="field">性別偏好<select id="d-gender" name="gender"><option>不限</option><option>女生</option><option>男生</option></select></label>
+      <label class="field">數量<span class="stepper"><button type="button" data-act="step" data-target="d-qty" data-d="-1" aria-label="減少">−</button><input id="d-qty" name="qty" type="number" min="1" max="10" value="2" inputmode="numeric"><button type="button" data-act="step" data-target="d-qty" data-d="1" aria-label="增加">+</button></span></label>
+      <label class="field">座位號${seatSelect('d-seat')}</label>
+      <label class="field">備註<input id="d-note" name="note" placeholder="例如：想要會開麥的"></label>
+    </div>
+    <div class="summary" id="dispatch-sum"></div><p class="err" id="d-err"></p>
+    <div class="modal-actions"><button type="button" class="btn" data-act="close-modal">取消</button><button type="submit" class="btn primary">送出派單需求並付款</button></div>
+  </form>`);
+  updateDispatchSum();
+}
+function calcDispatch(form){const g=gameOf(form.game.value), qty=Math.max(1,Math.min(10,parseInt(form.qty.value)||1)), lv=levelOf(me());return {g,qty,lv,total:r2(g.base*qty*lv.disc)}}
+function updateDispatchSum(){
+  const form=document.querySelector('form[data-form="dispatch-order"]');if(!form)return;
+  const c=calcDispatch(form), bal=me().balance;
+  $('#dispatch-sum').innerHTML=`<div><span>${c.g.name}基礎價</span><span class="num">${money(c.g.base)} × ${c.qty} ${c.g.unit}</span></div>
+   <div><span>${c.lv.name}折扣</span><span class="num">${c.lv.disc<1?(c.lv.disc*10).toFixed(1).replace('.0','')+' 折':'無'}</span></div>
+   <div class="grand"><span>應付總額</span><b>${money(c.total)}</b></div>
+   <div><span>付款後餘額</span><span class="num ${bal<c.total?'down':''}">${bal<c.total?'餘額不足':money(bal-c.total)}</span></div>`;
+}
+function charge(m,amount,ref,note){m.balance=r2(m.balance-amount);m.totalSpend=r2(m.totalSpend+amount);S.ledger.unshift({id:nextId('LS'),mid:m.id,type:'spend',amount:-amount,t:Date.now(),ref,note,after:m.balance})}
+function lowBalance(errId,total){$('#'+errId).innerHTML=`餘額不足，還差 ${money(total-me().balance)}。<a href="#wallet" data-act="close-modal">去充值</a>`}
+
+/* ========= 玩家端：點單 ========= */
+const cartCount=()=>Object.values(S.cart).reduce((s,n)=>s+n,0);
+const cartTotal=()=>Object.entries(S.cart).reduce((s,[id,n])=>s+(productById(id)?.price||0)*n,0);
+function vShop(){
+  const cats=[['all','全部'],...Object.entries(CATS)];
+  const list=S.products.filter(p=>p.listed&&(ui.shopCat==='all'||p.cat===ui.shopCat));
+  return `<section class="view-head"><div><h1>店內點單</h1><p class="sub">送到你的座位，平均 10 分鐘出餐。用會員餘額付款。</p></div></section>
+  <div class="shop">
+    <div><div class="chips" style="margin-bottom:14px">${cats.map(([id,n])=>`<button type="button" class="chip ${ui.shopCat===id?'on':''}" data-act="shop-cat" data-id="${id}">${n}</button>`).join('')}</div>
+      <div class="prod-grid">${list.map(prodCard).join('')||'<div class="empty">這個分類目前沒有上架商品</div>'}</div></div>
+    <aside class="cart" id="cart" aria-label="購物車">${cartPanel()}</aside>
+  </div>`;
+}
+function prodCard(p){
+  const n=S.cart[p.id]||0, out=p.stock<=0;
+  return `<div class="prod"><div class="tile ${p.cat}"><span>${esc([...p.name][0])}</span><small>${CATS[p.cat]}</small></div>
+    <h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p>
+    <div class="prod-foot"><div><b>${money(p.price)}</b><div class="muted" style="font-size:11px">${out?'<span class="low">已售完</span>':p.stock<=6?`<span class="low">僅剩 ${p.stock}</span>`:'庫存 '+p.stock}</div></div>
+    ${n?`<span class="stepper"><button type="button" data-act="cart" data-id="${p.id}" data-d="-1" aria-label="減少 ${esc(p.name)}">−</button><span>${n}</span><button type="button" data-act="cart" data-id="${p.id}" data-d="1" aria-label="增加 ${esc(p.name)}" ${n>=p.stock?'disabled':''}>+</button></span>`
+      :`<button type="button" class="btn sm primary" data-act="cart" data-id="${p.id}" data-d="1" ${out?'disabled':''}>加入</button>`}</div></div>`;
+}
+function cartPanel(){
+  const rows=Object.entries(S.cart).filter(([id])=>productById(id));
+  const total=cartTotal(), bal=me().balance;
+  return `<h2>購物車 <span class="muted" style="font-size:13px;font-weight:400">${cartCount()} 件</span></h2>
+   <div class="cart-list">${rows.length?rows.map(([id,n])=>{const p=productById(id);return `<div class="cart-row"><span>${esc(p.name)}</span>
+     <span class="stepper"><button type="button" data-act="cart" data-id="${id}" data-d="-1" aria-label="減少">−</button><span>${n}</span><button type="button" data-act="cart" data-id="${id}" data-d="1" aria-label="增加" ${n>=p.stock?'disabled':''}>+</button></span>
+     <span class="num">${money(p.price*n)}</span></div>`}).join(''):'<p class="muted" style="margin:0">還沒選東西。點商品上的「加入」開始點單。</p>'}</div>
+   <label class="field">送到座位${seatSelect('c-seat')}</label>
+   <label class="field">備註<input id="c-note" placeholder="例如：泡麵加蛋、少冰"></label>
+   <div class="total-row"><span>合計</span><b>${money(total)}</b></div>
+   <div class="total-row"><span>付款後餘額</span><span class="num ${bal<total?'down':''}">${bal<total?'餘額不足，差 '+money(total-bal):money(bal-total)}</span></div>
+   <p class="err" id="c-err"></p>
+   <button type="button" class="btn primary block" data-act="checkout" ${rows.length?'':'disabled'}>結帳並送到座位</button>
+   ${rows.length?'<button type="button" class="btn sm" data-act="cart-clear">清空購物車</button>':''}`;
+}
+function cartBar(){const n=cartCount();return n?`<div class="cart-bar"><span>購物車 <b class="num">${n}</b> 件 · <b class="num">${money(cartTotal())}</b></span><button type="button" class="btn primary sm" data-act="to-cart">去結帳</button></div>`:''}
+function refreshShop(){const keepSeat=$('#c-seat')?.value, keepNote=$('#c-note')?.value;$('#view').innerHTML=VIEWS.shop()+$('#view .demo-note').outerHTML;if(keepSeat)$('#c-seat').value=keepSeat;if(keepNote)$('#c-note').value=keepNote;const bar=$('.cart-bar');if(bar)bar.remove();document.body.querySelector('#app').insertAdjacentHTML('beforeend',cartBar())}
+
+/* ========= 玩家端：充值 ========= */
+function vWallet(){
+  const m=me(), li=levelIdx(m), lv=LEVELS[li], next=LEVELS[li+1];
+  const tiers=[...S.tiers].sort((a,b)=>a.pay-b.pay);
+  if(ui.tierSel>=tiers.length)ui.tierSel=0;
+  const recs=S.ledger.filter(l=>l.mid===m.id&&l.type==='recharge');
+  const prog=next?Math.min(100,(m.totalRecharge-lv.min)/(next.min-lv.min)*100):100;
+  return `<section class="view-head"><div><h1>充值</h1><p class="sub">充越多送越多，累計充值還能升級會員，陪玩下單享折扣。</p></div></section>
+  <div class="wallet">
+    <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+      <div class="balance-card"><span class="lbl">${esc(m.nick)} 的餘額</span><span class="big">${money(m.balance)}</span>
+        <span class="lv-badge">${lv.name}${lv.disc<1?` · 陪玩 ${(lv.disc*10).toFixed(1).replace('.0','')} 折`:''}</span>
+        <div><div class="progress"><i style="width:${prog}%"></i></div>
+        <div style="font-size:12px;opacity:.75;margin-top:6px">累計充值 ${money(m.totalRecharge)}${next?`，再充 ${money(next.min-m.totalRecharge)} 升級${next.name}`:'，已是最高等級'}</div></div></div>
+      <div class="panel"><h2>會員等級權益</h2>${LEVELS.map((l,i)=>`<div class="total-row" style="padding:4px 0;${i===li?'color:var(--fg);font-weight:700':''}"><span>${l.name}</span><span>累計 ${money(l.min)} · ${l.disc<1?'陪玩 '+(l.disc*10).toFixed(1).replace('.0','')+' 折':'原價'}</span></div>`).join('')}</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+      <div class="panel"><h2>選擇充值檔位</h2>
+        <div class="tiers" role="radiogroup" aria-label="充值檔位">${tiers.map((t,i)=>`<button type="button" role="radio" aria-checked="${ui.tierSel===i}" class="tier ${ui.tierSel===i?'on':''}" data-act="tier" data-i="${i}"><b>${money(t.pay)}</b><span class="${t.bonus?'':'none'}">${t.bonus?'送 '+money(t.bonus):'不贈送'}</span></button>`).join('')}</div>
+        <div class="pay-row"><label class="field">或輸入自訂金額（依檔位規則贈送）<input id="w-custom" class="input" type="number" min="1" max="50000" placeholder="例如 300" inputmode="numeric" data-input="w-custom"></label>
+          <button type="button" class="btn primary" data-act="recharge" id="w-pay">${payLabel()}</button></div>
+        <p class="err" id="w-err"></p></div>
+      <div class="panel"><h2>充值紀錄 <span class="muted" style="font-size:12px;font-weight:400">${recs.length} 筆</span></h2>
+        <div class="table-wrap" style="border:0"><table style="min-width:480px"><thead><tr><th>時間</th><th>單號</th><th class="r">實付</th><th class="r">贈送</th><th class="r">到帳</th></tr></thead>
+        <tbody>${recs.slice(0,20).map(l=>`<tr><td>${fmtT(l.t)}</td><td class="mono">${l.ref||l.id}</td><td class="r num">${money(l.pay)}</td><td class="r num up">${l.bonus?'+'+money(l.bonus):'—'}</td><td class="r num">${money(l.amount)}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">還沒有充值紀錄</td></tr>'}</tbody></table></div></div>
+    </div>
+  </div>`;
+}
+function payAmount(){const c=parseFloat($('#w-custom')?.value);if(c>0)return {pay:r2(c),bonus:bonusFor(c)};const t=[...S.tiers].sort((a,b)=>a.pay-b.pay)[ui.tierSel];return t?{pay:t.pay,bonus:t.bonus}:{pay:0,bonus:0}}
+function payLabel(){const a=payAmount();return `模擬付款 ${money(a.pay)}${a.bonus?`，到帳 ${money(a.pay+a.bonus)}`:''}`}
+
+/* ========= 玩家端：我的訂單 ========= */
+const ACTIVE=['pending','assigned','serving','preparing'];
+function orderTitle(o){
+  if(o.type==='shop')return o.items.map(i=>`${esc(i.name)}×${i.qty}`).join('、');
+  const p=o.pid?playerById(o.pid):null, g=gameOf(o.game);
+  return `${g.name} · ${o.qty} ${g.unit} · ${p?esc(p.name):'等待店長派單'}`;
+}
+function orderCard(o,front){
+  const p=o.pid?playerById(o.pid):null, m=memberById(o.mid);
+  const acts=[];
+  if(front){
+    if(['pending','assigned'].includes(o.status))acts.push(`<button type="button" class="btn sm danger" data-act="ask-cancel" data-id="${o.id}">取消並退款</button>`);
+    if(o.status==='serving')acts.push(`<button type="button" class="btn sm ok" data-act="o-done" data-id="${o.id}">確認完成</button>`);
+    if(o.type==='play'&&o.status==='done'&&!o.rated&&o.pid)acts.push(`<button type="button" class="btn sm" data-act="rate" data-id="${o.id}">評價陪玩</button>`);
+    if(o.type==='shop'&&o.status==='preparing')acts.push(`<button type="button" class="btn sm danger" data-act="ask-cancel" data-id="${o.id}">取消並退款</button>`);
+  }
+  return `<div class="ocard"><div class="kind ${o.type}">${o.type==='play'?'陪玩':'點單'}</div>
+    <div style="min-width:0"><h3>${orderTitle(o)} <span class="pill st-${o.status}">${O_ST[o.status]}</span></h3>
+      <div class="meta"><span class="mono">${o.id}</span> · ${fmtT(o.t)} · 座位 ${o.seat}${o.status==='pending'?` · 要求：${esc(o.rankReq||'不限')}${o.genderReq&&o.genderReq!=='不限'?'、'+o.genderReq:''}`:''}${o.note?' · 備註：'+esc(o.note):''}${front?'':' · 會員 '+esc(m?.nick||'—')}</div></div>
+    <div class="right"><b>${money(o.total)}</b><div class="actions">${acts.join('')}</div></div></div>`;
+}
+function vOrders(){
+  const mine=S.orders.filter(o=>o.mid===S.me);
+  const tabs=[['all','全部'],['active','進行中'],['done','已完成'],['cancelled','已取消']];
+  const pick=mine.filter(o=>ui.orderTab==='all'||(ui.orderTab==='active'&&ACTIVE.includes(o.status))||(ui.orderTab==='done'&&['done','delivered'].includes(o.status))||(ui.orderTab==='cancelled'&&o.status==='cancelled'));
+  return `<section class="view-head"><div><h1>我的訂單</h1><p class="sub">陪玩和點單都在這裡，取消後金額原路退回餘額。</p></div></section>
+  <div class="seg">${tabs.map(([id,n])=>{const c=id==='active'?mine.filter(o=>ACTIVE.includes(o.status)).length:0;return `<button type="button" class="chip ${ui.orderTab===id?'on':''}" data-act="order-tab" data-id="${id}">${n}${c?` · ${c}`:''}</button>`}).join('')}</div>
+  <div class="olist">${pick.map(o=>orderCard(o,true)).join('')||'<div class="empty">這裡還沒有訂單。去「找陪玩」挑一位，或到「店內點單」買點喝的。</div>'}</div>`;
+}
+
+/* ========= 後台：數據概覽 ========= */
+function revenueOf(list){return list.filter(o=>o.status!=='cancelled').reduce((s,o)=>s+o.total,0)}
+function vAdmin(){
+  const now=Date.now(), t0=sod(now), y0=t0-DAY;
+  const todayO=S.orders.filter(o=>o.t>=t0), yO=S.orders.filter(o=>o.t>=y0&&o.t<t0);
+  const rcT=S.ledger.filter(l=>l.type==='recharge'&&l.t>=t0).reduce((s,l)=>s+l.pay,0), rcY=S.ledger.filter(l=>l.type==='recharge'&&l.t>=y0&&l.t<t0).reduce((s,l)=>s+l.pay,0);
+  const pend=S.orders.filter(o=>o.status==='pending').length, prep=S.orders.filter(o=>o.status==='preparing').length;
+  const delta=(a,b)=>{if(!b)return '<span class="muted">昨日無資料</span>';const d=(a-b)/b*100;return `<span class="${d>=0?'up':'down'}">${d>=0?'▲':'▼'} ${Math.abs(d).toFixed(0)}%</span> <span class="muted">對比昨日全天</span>`};
+  // 七日
+  const days=[...Array(7)].map((_,i)=>{const s=t0-(6-i)*DAY,e=s+DAY,os=S.orders.filter(o=>o.t>=s&&o.t<e&&o.status!=='cancelled');return {s,play:os.filter(o=>o.type==='play').reduce((a,o)=>a+o.total,0),shop:os.filter(o=>o.type==='shop').reduce((a,o)=>a+o.total,0)}});
+  // 熱門陪玩
+  const wk=S.orders.filter(o=>o.type==='play'&&o.pid&&o.status!=='cancelled'&&o.t>=t0-6*DAY);
+  const hot=S.players.map(p=>{const os=wk.filter(o=>o.pid===p.id);return {p,n:os.length,rev:os.reduce((a,o)=>a+o.total,0)}}).filter(x=>x.n).sort((a,b)=>b.rev-a.rev).slice(0,5);
+  const games=GAMES.map(g=>({g,n:wk.filter(o=>o.game===g.id).length})).sort((a,b)=>b.n-a.n), gmax=Math.max(1,...games.map(x=>x.n));
+  const todo=S.orders.filter(o=>['pending','preparing'].includes(o.status)).slice(0,5);
+  return `<section class="view-head"><div><h1>數據概覽</h1><p class="sub">${fmtD(now)} 營業中 · 在線陪玩 ${S.players.filter(p=>p.listed&&p.status==='online').length} 位 · 服務中 ${S.players.filter(p=>p.status==='busy').length} 位</p></div>
+    <a class="btn" href="#admin-orders">處理訂單</a></section>
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">今日營收（陪玩＋點單）</div><div class="val">${money(revenueOf(todayO))}</div><div class="delta">${delta(revenueOf(todayO),revenueOf(yO))}</div></div>
+    <div class="kpi"><div class="lbl">今日訂單</div><div class="val">${todayO.length}</div><div class="delta"><span class="muted">陪玩 ${todayO.filter(o=>o.type==='play').length} · 點單 ${todayO.filter(o=>o.type==='shop').length}</span></div></div>
+    <div class="kpi"><div class="lbl">今日充值實收</div><div class="val">${money(rcT)}</div><div class="delta">${delta(rcT,rcY)}</div></div>
+    <div class="kpi ${pend+prep?'alert':''}"><div class="lbl">待處理</div><div class="val">${pend+prep}</div><div class="delta"><span class="muted">待派單 ${pend} · 備餐中 ${prep}</span></div></div>
+  </div>
+  <div class="dash">
+    <div class="panel chart"><h2>近 7 日營收 <span class="legend"><span><i style="background:var(--accent)"></i>陪玩</span><span><i style="background:var(--info)"></i>點單</span></span></h2>${barChart(days)}</div>
+    <div class="panel"><h2>熱門陪玩 <span class="muted" style="font-size:12px;font-weight:400">近 7 日營收</span></h2><div class="rank-list">${hot.map((x,i)=>`<div class="rank-item"><span class="no">${i+1}</span>${avatar(x.p,'xs')}<div style="min-width:0"><b>${esc(x.p.name)}</b> <span class="muted" style="font-size:12px">${x.n} 單</span><div class="bar"><i style="width:${x.rev/hot[0].rev*100}%"></i></div></div><span class="num">${money(x.rev)}</span></div>`).join('')||'<span class="muted">近 7 日沒有陪玩訂單</span>'}</div></div>
+    <div class="panel"><h2>遊戲訂單分布 <span class="muted" style="font-size:12px;font-weight:400">近 7 日</span></h2><div class="rank-list">${games.map(x=>`<div><div class="total-row"><span style="color:var(--fg)">${x.g.name}</span><span class="num">${x.n} 單</span></div><div class="bar info"><i style="width:${x.n/gmax*100}%"></i></div></div>`).join('')}</div></div>
+    <div class="panel" style="grid-column:span 1"><h2>待處理訂單 <a class="btn sm" href="#admin-orders">全部</a></h2><div class="olist">${todo.map(o=>`<div class="total-row" style="align-items:center"><span style="color:var(--fg);min-width:0"><span class="pill st-${o.status}">${O_ST[o.status]}</span> ${o.type==='play'?gameOf(o.game).name+' '+o.qty+gameOf(o.game).unit:esc(o.items.map(i=>i.name).join('、'))}</span><span>座位 ${o.seat} · ${fmtT(o.t).slice(6)}</span></div>`).join('')||'<span class="muted">目前沒有待處理訂單</span>'}</div></div>
+  </div>`;
+}
+function barChart(days){
+  const W=640,H=230,L=52,R=12,T=22,B=30, max=Math.max(...days.map(d=>d.play+d.shop),1);
+  const step=[100,200,250,500,1000,2000,2500,5000].find(s=>s*4>=max)||Math.ceil(max/4/1000)*1000, top=step*4;
+  const y=v=>T+(H-T-B)*(1-v/top), bw=(W-L-R)/7, w=bw*.56;
+  let g='';
+  for(let i=0;i<=4;i++){const v=step*i;g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1" ${i?'stroke-dasharray="3 4"':''}/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v>=1000?(v/1000)+'k':v}</text>`}
+  days.forEach((d,i)=>{const x=L+bw*i+(bw-w)/2, tot=d.play+d.shop, last=i===6;
+    g+=`<rect x="${x}" y="${y(d.play)}" width="${w}" height="${Math.max(0,y(0)-y(d.play))}" rx="2" fill="var(--accent)" opacity="${last?1:.82}"><title>陪玩 ${money(d.play)}</title></rect>`;
+    g+=`<rect x="${x}" y="${y(tot)}" width="${w}" height="${Math.max(0,y(d.play)-y(tot))}" rx="2" fill="var(--info)" opacity="${last?1:.82}"><title>點單 ${money(d.shop)}</title></rect>`;
+    g+=`<text x="${x+w/2}" y="${y(tot)-6}" text-anchor="middle" style="fill:var(--fg)">${Math.round(tot).toLocaleString()}</text>`;
+    const dt=new Date(d.s);g+=`<text x="${x+w/2}" y="${H-10}" text-anchor="middle" ${last?'style="fill:var(--fg);font-weight:700"':''}>${last?'今天':pad(dt.getMonth()+1)+'/'+pad(dt.getDate())}</text>`});
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="近七日營收柱狀圖">${g}</svg>`;
+}
+
+/* ========= 後台：訂單管理 ========= */
+function vAdminOrders(){
+  return `<section class="view-head"><div><h1>訂單管理</h1><p class="sub">待派單的陪玩需求要在這裡指派給陪玩；點單送達座位後標記已送達。</p></div></section>
+  <div class="toolbar">
+    <div class="chips">${[['active','進行中'],['pending','待派單'],['all','全部'],['finished','已結束']].map(([id,n])=>`<button type="button" class="chip ${ui.aoStatus===id?'on':''}" data-act="ao-status" data-id="${id}">${n}</button>`).join('')}</div>
+    <select id="ao-type" data-change="ao-type" aria-label="訂單類型"><option value="all" ${ui.aoType==='all'?'selected':''}>全部類型</option><option value="play" ${ui.aoType==='play'?'selected':''}>陪玩訂單</option><option value="shop" ${ui.aoType==='shop'?'selected':''}>點單訂單</option></select>
+    <input id="ao-q" class="input" placeholder="搜尋單號、會員、陪玩、座位" value="${esc(ui.aoQ)}" data-input="ao-q">
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>單號 / 時間</th><th>類型</th><th>內容</th><th>會員 / 座位</th><th class="r">金額</th><th>狀態</th><th class="r">操作</th></tr></thead><tbody id="ao-rows">${aoRows()}</tbody></table></div>`;
+}
+function aoRows(){
+  const q=ui.aoQ.trim().toLowerCase();
+  const list=S.orders.filter(o=>ui.aoType==='all'||o.type===ui.aoType)
+    .filter(o=>ui.aoStatus==='all'||(ui.aoStatus==='active'&&ACTIVE.includes(o.status))||(ui.aoStatus==='pending'&&o.status==='pending')||(ui.aoStatus==='finished'&&!ACTIVE.includes(o.status)))
+    .filter(o=>!q||[o.id,o.seat,memberById(o.mid)?.nick,o.pid&&playerById(o.pid)?.name].join(' ').toLowerCase().includes(q));
+  if(!list.length)return `<tr><td colspan="7" class="muted" style="text-align:center;padding:30px">沒有符合的訂單</td></tr>`;
+  return list.slice(0,80).map(o=>{
+    const a=[];
+    if(o.status==='pending')a.push(`<button type="button" class="btn sm primary" data-act="assign" data-id="${o.id}">派單</button>`);
+    if(o.status==='assigned')a.push(`<button type="button" class="btn sm ok" data-act="o-start" data-id="${o.id}">開始服務</button><button type="button" class="btn sm" data-act="assign" data-id="${o.id}">改派</button>`);
+    if(o.status==='serving')a.push(`<button type="button" class="btn sm ok" data-act="o-done" data-id="${o.id}">完成</button>`);
+    if(o.status==='preparing')a.push(`<button type="button" class="btn sm ok" data-act="o-deliver" data-id="${o.id}">已送達</button>`);
+    if(['pending','assigned','preparing'].includes(o.status))a.push(`<button type="button" class="btn sm danger" data-act="ask-cancel" data-id="${o.id}">取消</button>`);
+    const g=o.type==='play'?gameOf(o.game):null;
+    const content=o.type==='play'?`${g.name} ${o.qty}${g.unit}<br><span class="muted">${o.pid?'陪玩 '+esc(playerById(o.pid)?.name||'已刪除'):'要求 '+esc(o.rankReq||'不限')+(o.genderReq&&o.genderReq!=='不限'?' · '+o.genderReq:'')}</span>`:esc(o.items.map(i=>i.name+'×'+i.qty).join('、'));
+    return `<tr><td><span class="mono">${o.id}</span><br><span class="muted">${fmtT(o.t)}</span></td><td>${o.type==='play'?'陪玩':'點單'}</td><td style="max-width:240px">${content}${o.note?`<br><span class="muted">備註：${esc(o.note)}</span>`:''}</td>
+      <td>${esc(memberById(o.mid)?.nick||'—')}<br><span class="muted">${o.seat} ${SEAT_GROUP(o.seat)}</span></td><td class="r num">${money(o.total)}</td><td><span class="pill st-${o.status}">${O_ST[o.status]}</span></td><td class="r"><div class="actions">${a.join('')||'<span class="muted">—</span>'}</div></td></tr>`}).join('');
+}
+function assignForm(id){
+  const o=S.orders.find(x=>x.id===id);if(!o)return;const g=gameOf(o.game);
+  const cands=S.players.filter(p=>p.listed&&p.games.some(x=>x.g===o.game)).sort((a,b)=>({online:0,busy:1,offline:2}[a.status]-{online:0,busy:1,offline:2}[b.status])||b.rating-a.rating);
+  openModal(`<h2>${o.status==='pending'?'派單':'改派'}：${g.name} ${o.qty}${g.unit}</h2>
+   <p class="sub" style="margin:-6px 0 12px">會員 ${esc(memberById(o.mid)?.nick)} · 座位 ${o.seat} · 要求 ${esc(o.rankReq||'不限')}${o.genderReq&&o.genderReq!=='不限'?'、'+o.genderReq:''}${o.note?' · '+esc(o.note):''}</p>
+   <form data-form="assign" novalidate><input type="hidden" name="oid" value="${o.id}">
+   <div class="cand">${cands.map(p=>{const dis=p.status!=='online';return `<label class="${dis?'dis':''}"><input type="radio" name="pid" value="${p.id}" ${dis?'disabled':''} ${p.id===o.pid?'checked':''}>${avatar(p,'xs')}<span><b>${esc(p.name)}</b> ${sexMark(p.gender)} <span class="muted" style="font-size:12px">${esc(p.games.find(x=>x.g===o.game).rank)} · ★${p.rating.toFixed(1)}</span></span><span class="pill st-${p.status}">${P_ST[p.status]}</span></label>`}).join('')||'<p class="muted">沒有會玩這款遊戲的陪玩</p>'}</div>
+   <p class="err" id="as-err"></p>
+   <div class="modal-actions"><button type="button" class="btn" data-act="close-modal">取消</button><button type="submit" class="btn primary">確認派單</button></div></form>`);
+}
+
+/* ========= 後台：陪玩管理 ========= */
+function vAdminPlayers(){
+  return `<section class="view-head"><div><h1>陪玩管理</h1><p class="sub">共 ${S.players.length} 位，上架 ${S.players.filter(p=>p.listed).length} 位。下架後玩家端看不到，也不會被派單。</p></div>
+   <button type="button" class="btn primary" data-act="player-form">新增陪玩</button></section>
+  <div class="table-wrap"><table><thead><tr><th>陪玩</th><th>遊戲與段位</th><th class="r">單價</th><th class="r">評分</th><th class="r">接單數</th><th>在線狀態</th><th>上架</th><th class="r">操作</th></tr></thead><tbody>
+  ${S.players.map(p=>`<tr><td><div class="cell-user">${avatar(p,'xs')}<div><b>${esc(p.name)} ${sexMark(p.gender)}</b><span class="muted" style="font-size:12px">${p.tags.map(esc).join(' · ')}</span></div></div></td>
+    <td>${p.games.map(g=>`${gameOf(g.g).name} <span class="muted">${esc(g.rank)}</span>`).join('<br>')}</td>
+    <td class="r num">${money(p.price)}/${unitOf(p)}</td><td class="r num">★${p.rating.toFixed(1)}</td><td class="r num">${p.orders.toLocaleString()}</td>
+    <td><select class="inline-select" id="ps-${p.id}" data-change="p-status" data-id="${p.id}" aria-label="${esc(p.name)} 在線狀態">${Object.entries(P_ST).map(([k,v])=>`<option value="${k}" ${p.status===k?'selected':''}>${v}</option>`).join('')}</select></td>
+    <td><label class="switch"><input type="checkbox" id="pl-${p.id}" data-change="p-listed" data-id="${p.id}" ${p.listed?'checked':''} aria-label="${esc(p.name)} 上架"><span></span></label></td>
+    <td class="r"><div class="actions"><button type="button" class="btn sm" data-act="player-form" data-id="${p.id}">編輯</button><button type="button" class="btn sm danger" data-act="ask-del-player" data-id="${p.id}">刪除</button></div></td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+function playerForm(id){
+  const p=id?playerById(id):{name:'',gender:'f',games:[],price:30,status:'online',voice:10,tags:[],bio:'',listed:true};
+  openModal(`<h2>${id?'編輯陪玩':'新增陪玩'}</h2><form data-form="player" novalidate><input type="hidden" name="id" value="${id||''}">
+   <div class="form-grid">
+    <label class="field">暱稱<input id="pf-name" name="name" value="${esc(p.name)}" maxlength="12" required></label>
+    <label class="field">性別<select id="pf-gender" name="gender"><option value="f" ${p.gender==='f'?'selected':''}>女</option><option value="m" ${p.gender==='m'?'selected':''}>男</option></select></label>
+    <label class="field">單價（元 / 局或小時）<input id="pf-price" name="price" type="number" min="1" max="999" value="${p.price}"></label>
+    <label class="field">在線狀態<select id="pf-status" name="status">${Object.entries(P_ST).map(([k,v])=>`<option value="${k}" ${p.status===k?'selected':''}>${v}</option>`).join('')}</select></label>
+    <label class="field">語音介紹長度（秒）<input id="pf-voice" name="voice" type="number" min="3" max="60" value="${p.voice}"></label>
+    <label class="field">標籤（用空格或逗號分開）<input id="pf-tags" name="tags" value="${esc(p.tags.join(' '))}" placeholder="聲音甜 技術帶飛"></label>
+    <div class="field full">接哪些遊戲<div class="game-pick">${GAMES.map(g=>{const has=p.games.find(x=>x.g===g.id);return `<div class="gp"><input type="checkbox" id="pf-g-${g.id}" name="g-${g.id}" ${has?'checked':''}><label for="pf-g-${g.id}">${g.name}</label><select id="pf-r-${g.id}" name="r-${g.id}" class="inline-select" aria-label="${g.name}段位">${g.ranks.map(r=>`<option ${has&&has.rank===r?'selected':''}>${r}</option>`).join('')}</select></div>`}).join('')}</div></div>
+    <label class="field full">個人簡介<textarea id="pf-bio" name="bio" maxlength="120">${esc(p.bio)}</textarea></label>
+    <label class="field full" style="flex-direction:row;align-items:center;gap:10px;color:var(--fg)"><span class="switch"><input type="checkbox" id="pf-listed" name="listed" ${p.listed?'checked':''}><span></span></span>上架，玩家端可見</label>
+   </div><p class="err" id="pf-err"></p>
+   <div class="modal-actions"><button type="button" class="btn" data-act="close-modal">取消</button><button type="submit" class="btn primary">${id?'儲存修改':'新增陪玩'}</button></div></form>`,true);
+}
+
+/* ========= 後台：會員管理 ========= */
+function vAdminMembers(){
+  return `<section class="view-head"><div><h1>會員管理</h1><p class="sub">等級預設依累計充值自動計算，也可以手動指定。</p></div><button type="button" class="btn primary" data-act="member-form">新增會員</button></section>
+  <div class="toolbar"><input id="mq" class="input" placeholder="搜尋暱稱或手機尾號" value="${esc(ui.memberQ)}" data-input="mq"><span class="muted">總餘額 <b class="num" style="color:var(--fg)">${money(S.members.reduce((s,m)=>s+m.balance,0))}</b></span></div>
+  <div class="table-wrap"><table><thead><tr><th>會員</th><th>手機</th><th>等級</th><th class="r">餘額</th><th class="r">累計充值</th><th class="r">累計消費</th><th>入會日期</th><th class="r">操作</th></tr></thead><tbody id="m-rows">${memberRows()}</tbody></table></div>`;
+}
+function memberRows(){
+  const q=ui.memberQ.trim().toLowerCase();
+  const list=S.members.filter(m=>!q||(m.nick+m.phone).toLowerCase().includes(q));
+  if(!list.length)return '<tr><td colspan="8" class="muted" style="text-align:center;padding:30px">沒有符合的會員</td></tr>';
+  return list.map(m=>`<tr><td><b>${esc(m.nick)}</b>${m.id===S.me?' <span class="pill st-assigned">前台登入中</span>':''}</td><td class="mono">${esc(m.phone)}</td>
+   <td><select class="inline-select" id="lv-${m.id}" data-change="m-level" data-id="${m.id}" aria-label="${esc(m.nick)} 等級"><option value="" ${m.lvOverride==null||m.lvOverride===''?'selected':''}>自動（${LEVELS[(()=>{let i=0;LEVELS.forEach((l,k)=>{if(m.totalRecharge>=l.min)i=k});return i})()].short}）</option>${LEVELS.map((l,i)=>`<option value="${i}" ${String(m.lvOverride)===String(i)?'selected':''}>指定 ${l.name}</option>`).join('')}</select></td>
+   <td class="r num">${money(m.balance)}</td><td class="r num">${money(m.totalRecharge)}</td><td class="r num">${money(m.totalSpend)}</td><td>${fmtD(m.joined)}</td>
+   <td class="r"><div class="actions"><button type="button" class="btn sm" data-act="adjust" data-id="${m.id}">調整餘額</button>${m.id===S.me?'':`<button type="button" class="btn sm" data-act="login-as" data-id="${m.id}">以他登入前台</button>`}</div></td></tr>`).join('');
+}
+function adjustForm(id){
+  const m=memberById(id);
+  openModal(`<h2>調整 ${esc(m.nick)} 的餘額</h2><p class="sub" style="margin:-6px 0 14px">目前餘額 ${money(m.balance)}。調整會記入流水，類型為人工調整。</p>
+  <form data-form="adjust" novalidate><input type="hidden" name="id" value="${id}"><div class="form-grid">
+   <label class="field">方向<select id="ad-dir" name="dir"><option value="1">增加</option><option value="-1">扣減</option></select></label>
+   <label class="field">金額<input id="ad-amt" name="amt" type="number" min="0.01" step="0.01" placeholder="50"></label>
+   <label class="field full">原因<input id="ad-note" name="note" placeholder="例如：斷網補償、活動獎勵"></label></div>
+   <p class="err" id="ad-err"></p><div class="modal-actions"><button type="button" class="btn" data-act="close-modal">取消</button><button type="submit" class="btn primary">確認調整</button></div></form>`);
+}
+function memberForm(){
+  openModal(`<h2>新增會員</h2><form data-form="member" novalidate><div class="form-grid">
+   <label class="field">暱稱<input id="mf-nick" name="nick" maxlength="12"></label>
+   <label class="field">手機號<input id="mf-phone" name="phone" inputmode="numeric" maxlength="11" placeholder="11 位數字"></label>
+   <label class="field full">開卡贈送餘額（可填 0）<input id="mf-gift" name="gift" type="number" min="0" value="0"></label></div>
+   <p class="err" id="mf-err"></p><div class="modal-actions"><button type="button" class="btn" data-act="close-modal">取消</button><button type="submit" class="btn primary">新增會員</button></div></form>`);
+}
+
+/* ========= 後台：商品管理 ========= */
+function vAdminProducts(){
+  const sold=id=>S.orders.filter(o=>o.type==='shop'&&o.status!=='cancelled').reduce((s,o)=>s+(o.items.find(i=>i.id===id)?.qty||0),0);
+  return `<section class="view-head"><div><h1>商品管理</h1><p class="sub">庫存 6 件以下會標紅提醒補貨。下架的商品玩家端看不到。</p></div><button type="button" class="btn primary" data-act="product-form">新增商品</button></section>
+  <div class="table-wrap"><table><thead><tr><th>商品</th><th>分類</th><th class="r">售價</th><th class="r">庫存</th><th class="r">近 7 日銷量</th><th>上架</th><th class="r">操作</th></tr></thead><tbody>
+  ${S.products.map(p=>`<tr><td><b>${esc(p.name)}</b><br><span class="muted" style="font-size:12px">${esc(p.desc)}</span></td><td>${CATS[p.cat]}</td><td class="r num">${money(p.price)}</td>
+    <td class="r num ${p.stock<=6?'low':''}">${p.stock}</td><td class="r num">${sold(p.id)}</td>
+    <td><label class="switch"><input type="checkbox" id="gl-${p.id}" data-change="g-listed" data-id="${p.id}" ${p.listed?'checked':''} aria-label="${esc(p.name)} 上架"><span></span></label></td>
+    <td class="r"><div class="actions"><button type="button" class="btn sm" data-act="restock" data-id="${p.id}">補貨 +20</button><button type="button" class="btn sm" data-act="product-form" data-id="${p.id}">編輯</button><button type="button" class="btn sm danger" data-act="ask-del-product" data-id="${p.id}">刪除</button></div></td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+function productForm(id){
+  const p=id?productById(id):{name:'',cat:'drink',price:10,stock:20,desc:'',listed:true};
+  openModal(`<h2>${id?'編輯商品':'新增商品'}</h2><form data-form="product" novalidate><input type="hidden" name="id" value="${id||''}"><div class="form-grid">
+   <label class="field">名稱<input id="gf-name" name="name" value="${esc(p.name)}" maxlength="14"></label>
+   <label class="field">分類<select id="gf-cat" name="cat">${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${p.cat===k?'selected':''}>${v}</option>`).join('')}</select></label>
+   <label class="field">售價<input id="gf-price" name="price" type="number" min="0.5" step="0.5" value="${p.price}"></label>
+   <label class="field">庫存<input id="gf-stock" name="stock" type="number" min="0" value="${p.stock}"></label>
+   <label class="field full">說明<input id="gf-desc" name="desc" value="${esc(p.desc)}" maxlength="30"></label>
+   <label class="field full" style="flex-direction:row;align-items:center;gap:10px;color:var(--fg)"><span class="switch"><input type="checkbox" id="gf-listed" name="listed" ${p.listed?'checked':''}><span></span></span>上架</label></div>
+   <p class="err" id="gf-err"></p><div class="modal-actions"><button type="button" class="btn" data-act="close-modal">取消</button><button type="submit" class="btn primary">${id?'儲存修改':'新增商品'}</button></div></form>`);
+}
+
+/* ========= 後台：充值與流水 ========= */
+function vAdminFinance(){
+  const t7=sod(Date.now())-6*DAY, L7=S.ledger.filter(l=>l.t>=t7);
+  const sum=(arr,f)=>arr.reduce((s,l)=>s+f(l),0);
+  const rc=L7.filter(l=>l.type==='recharge');
+  return `<section class="view-head"><div><h1>充值與流水</h1><p class="sub">檔位改完按儲存，玩家端充值頁會立即使用新檔位。</p></div><button type="button" class="btn danger" data-act="ask-reset">還原示範資料</button></section>
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">近 7 日充值實收</div><div class="val">${money(sum(rc,l=>l.pay))}</div><div class="delta muted">${rc.length} 筆</div></div>
+    <div class="kpi"><div class="lbl">近 7 日贈送金額</div><div class="val">${money(sum(rc,l=>l.bonus||0))}</div><div class="delta muted">贈送占實收 ${sum(rc,l=>l.pay)?(sum(rc,l=>l.bonus||0)/sum(rc,l=>l.pay)*100).toFixed(1):0}%</div></div>
+    <div class="kpi"><div class="lbl">近 7 日消費</div><div class="val">${money(-sum(L7.filter(l=>l.type==='spend'),l=>l.amount))}</div><div class="delta muted">${L7.filter(l=>l.type==='spend').length} 筆</div></div>
+    <div class="kpi"><div class="lbl">近 7 日退款</div><div class="val">${money(sum(L7.filter(l=>l.type==='refund'),l=>l.amount))}</div><div class="delta muted">${L7.filter(l=>l.type==='refund').length} 筆</div></div>
+  </div>
+  <div class="dash">
+    <div class="panel"><h2>流水明細 <span class="muted" style="font-size:12px;font-weight:400">最近 100 筆</span></h2>
+      <div class="toolbar"><select id="lt" data-change="ledger-type" aria-label="流水類型"><option value="all">全部類型</option>${Object.entries(L_T).map(([k,v])=>`<option value="${k}" ${ui.ledgerType===k?'selected':''}>${v}</option>`).join('')}</select>
+      <input id="lq" class="input" placeholder="搜尋會員或單號" value="${esc(ui.ledgerQ)}" data-input="lq"></div>
+      <div class="table-wrap"><table style="min-width:640px"><thead><tr><th>時間</th><th>會員</th><th>類型</th><th>關聯單號 / 說明</th><th class="r">變動</th><th class="r">變動後餘額</th></tr></thead><tbody id="l-rows">${ledgerRows()}</tbody></table></div></div>
+    <div class="panel"><h2>充值檔位設定</h2>
+      <form data-form="tiers" novalidate><div class="table-wrap" style="border:0"><table class="tier-table" style="min-width:0"><thead><tr><th>充值</th><th>贈送</th><th></th></tr></thead><tbody>
+      ${S.tiers.map((t,i)=>`<tr><td><input id="tp-${i}" name="pay-${i}" type="number" min="1" value="${t.pay}" aria-label="第 ${i+1} 檔充值金額"></td><td><input id="tb-${i}" name="bonus-${i}" type="number" min="0" value="${t.bonus}" aria-label="第 ${i+1} 檔贈送金額"></td><td><button type="button" class="btn sm danger" data-act="tier-del" data-i="${i}" aria-label="刪除第 ${i+1} 檔">刪除</button></td></tr>`).join('')}
+      </tbody></table></div><p class="err" id="tf-err"></p>
+      <div class="modal-actions" style="justify-content:space-between"><button type="button" class="btn sm" data-act="tier-add">新增檔位</button><button type="submit" class="btn primary sm">儲存檔位</button></div></form>
+      <p class="muted" style="font-size:12px;margin:10px 0 0">自訂金額按不超過它的最高檔位贈送，例如充 ¥300 送 ¥20。</p></div>
+  </div>`;
+}
+function ledgerRows(){
+  const q=ui.ledgerQ.trim().toLowerCase();
+  const list=S.ledger.filter(l=>ui.ledgerType==='all'||l.type===ui.ledgerType).filter(l=>!q||[memberById(l.mid)?.nick,l.ref,l.id].join(' ').toLowerCase().includes(q)).slice(0,100);
+  if(!list.length)return '<tr><td colspan="6" class="muted" style="text-align:center;padding:30px">沒有符合的流水</td></tr>';
+  return list.map(l=>`<tr><td>${fmtT(l.t)}</td><td>${esc(memberById(l.mid)?.nick||'—')}</td><td><span class="pill ${l.type==='recharge'?'st-online':l.type==='refund'?'st-assigned':l.type==='adjust'?'st-pending':'st-done'}">${L_T[l.type]}</span></td>
+    <td><span class="mono">${esc(l.ref||'—')}</span><br><span class="muted" style="font-size:12px">${esc(l.note||'')}${l.type==='recharge'&&l.bonus?` · 實付 ${money(l.pay)} 送 ${money(l.bonus)}`:''}</span></td>
+    <td class="r num ${l.amount>=0?'up':''}">${l.amount>=0?'+':'−'}${money(Math.abs(l.amount))}</td><td class="r num">${l.after==null?'<span class="muted">—</span>':money(l.after)}</td></tr>`).join('');
+}
+
+const VIEWS={players:vPlayers,shop:vShop,wallet:vWallet,orders:vOrders,admin:vAdmin,'admin-orders':vAdminOrders,'admin-players':vAdminPlayers,'admin-members':vAdminMembers,'admin-products':vAdminProducts,'admin-finance':vAdminFinance};
+
+/* ========= 彈窗、提示 ========= */
+let lastFocus=null;
+function openModal(html,wide){lastFocus=document.activeElement;$('#modal-body').innerHTML=html;$('#modal .modal-card').classList.toggle('wide',!!wide);$('#modal').hidden=false;const f=$('#modal-body').querySelector('input:not([type=hidden]),select,button');(f||$('#modal .x')).focus()}
+function closeModal(){$('#modal').hidden=true;$('#modal-body').innerHTML='';stopVoice();if(lastFocus&&document.contains(lastFocus))lastFocus.focus()}
+let toastT;function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
+function confirmBox(title,body,act,id,label,danger=true){openModal(`<h2>${title}</h2><p>${body}</p><div class="modal-actions"><button type="button" class="btn" data-act="close-modal">先不要</button><button type="button" class="btn ${danger?'danger':'primary'}" data-act="${act}" data-id="${id||''}">${label}</button></div>`)}
+function commit(msg){save();const open=!$('#modal').hidden;if(!open)render();else render();if(msg)toast(msg)}
+
+/* 語音（示範） */
+let voiceTimer=null,voiceEl=null;
+function stopVoice(){clearInterval(voiceTimer);document.querySelectorAll('.voice.playing').forEach(b=>{b.classList.remove('playing');const p=playerById(b.dataset.id);b.querySelector('.sec').textContent=p.voice+'″'});voiceEl=null}
+function playVoice(btn){const was=btn.classList.contains('playing');stopVoice();if(was)return;const p=playerById(btn.dataset.id);let left=p.voice;btn.classList.add('playing');voiceEl=btn;btn.querySelector('.sec').textContent=left+'″';voiceTimer=setInterval(()=>{left--;if(left<=0){stopVoice();return}btn.querySelector('.sec').textContent=left+'″'},1000)}
+
+/* ========= 動作 ========= */
+function refundOrder(o,note){const m=memberById(o.mid);if(m){m.balance=r2(m.balance+o.total);m.totalSpend=r2(Math.max(0,m.totalSpend-o.total));S.ledger.unshift({id:nextId('LS'),mid:m.id,type:'refund',amount:o.total,t:Date.now(),ref:o.id,note,after:m.balance})}}
+function freePlayer(pid){const p=playerById(pid);if(p&&p.status==='busy'&&!S.orders.some(o=>o.pid===pid&&o.status==='serving'))p.status='online'}
+const A={
+  'close-modal':()=>closeModal(),
+  'f-game':el=>{ui.f.game=el.dataset.id;ui.f.rank='all';render()},
+  'player-detail':el=>playerDetail(el.dataset.id),
+  'order-player':el=>orderForm(el.dataset.id),
+  'quick-dispatch':()=>dispatchForm(),
+  voice:el=>playVoice(el),
+  step:el=>{const i=$('#'+el.dataset.target);i.value=Math.max(+i.min||1,Math.min(+i.max||10,(parseInt(i.value)||1)+ +el.dataset.d));i.dispatchEvent(new Event('input',{bubbles:true}))},
+  'shop-cat':el=>{ui.shopCat=el.dataset.id;refreshShop()},
+  cart:el=>{const id=el.dataset.id,p=productById(id),n=(S.cart[id]||0)+ +el.dataset.d;if(n<=0)delete S.cart[id];else S.cart[id]=Math.min(n,p.stock);save();refreshShop()},
+  'cart-clear':()=>{S.cart={};save();refreshShop()},
+  'to-cart':()=>$('#cart').scrollIntoView({behavior:'smooth',block:'start'}),
+  checkout:()=>{
+    const m=me(), rows=Object.entries(S.cart).filter(([id])=>productById(id)), total=r2(cartTotal());
+    const short=rows.find(([id,n])=>productById(id).stock<n||!productById(id).listed);
+    if(short){$('#c-err').textContent=`${productById(short[0]).name} 庫存不足或已下架，請調整數量。`;return}
+    if(m.balance<total){$('#c-err').innerHTML=`餘額不足，還差 ${money(total-m.balance)}。<a href="#wallet">去充值</a>`;return}
+    const items=rows.map(([id,n])=>{const p=productById(id);p.stock-=n;return {id,name:p.name,price:p.price,qty:n}});
+    const o={id:nextId('DC'),type:'shop',mid:m.id,items,total,status:'preparing',t:Date.now(),seat:$('#c-seat').value,note:$('#c-note').value.trim()};
+    S.orders.unshift(o);charge(m,total,o.id,'店內點單');S.cart={};save();render();toast(`下單成功，${o.id} 正在備餐，會送到 ${o.seat}`);
+  },
+  tier:el=>{ui.tierSel=+el.dataset.i;const c=$('#w-custom');if(c)c.value='';document.querySelectorAll('.tier').forEach((b,i)=>{b.classList.toggle('on',i===ui.tierSel);b.setAttribute('aria-checked',i===ui.tierSel)});$('#w-pay').textContent=payLabel()},
+  recharge:()=>{const a=payAmount();if(!(a.pay>0)||a.pay>50000){$('#w-err').textContent='請輸入 1 到 50000 之間的金額。';return}
+    openModal(`<h2>模擬付款</h2><p>這是示範用的模擬付款，不會扣真實金額。</p><div class="summary"><div><span>付款金額</span><span class="num">${money(a.pay)}</span></div><div><span>贈送</span><span class="num up">${a.bonus?'+'+money(a.bonus):'無'}</span></div><div class="grand"><span>到帳</span><b>${money(a.pay+a.bonus)}</b></div></div>
+    <div class="modal-actions"><button type="button" class="btn" data-act="close-modal">取消</button><button type="button" class="btn primary" data-act="pay-confirm" data-pay="${a.pay}" data-bonus="${a.bonus}">確認付款</button></div>`)},
+  'pay-confirm':el=>{const m=me(),pay=+el.dataset.pay,bonus=+el.dataset.bonus,t=Date.now();const before=levelIdx(m);m.balance=r2(m.balance+pay+bonus);m.totalRecharge=r2(m.totalRecharge+pay);
+    S.ledger.unshift({id:nextId('LS'),mid:m.id,type:'recharge',pay,bonus,amount:pay+bonus,t,ref:nextId('CZ'),note:'模擬付款',after:m.balance});closeModal();save();render();
+    toast(`充值成功，到帳 ${money(pay+bonus)}${levelIdx(m)>before?`，已升級${levelOf(m).name}`:''}`)},
+  'order-tab':el=>{ui.orderTab=el.dataset.id;render()},
+  'ask-cancel':el=>{const o=S.orders.find(x=>x.id===el.dataset.id);confirmBox('取消這張訂單？',`${o.id}，${money(o.total)} 會退回 ${esc(memberById(o.mid)?.nick)} 的餘額。`,'do-cancel',o.id,'取消並退款')},
+  'do-cancel':el=>{const o=S.orders.find(x=>x.id===el.dataset.id);if(!o||!['pending','assigned','preparing'].includes(o.status)){closeModal();return}
+    o.status='cancelled';refundOrder(o,'訂單取消退款');if(o.type==='shop')o.items.forEach(i=>{const p=productById(i.id);if(p)p.stock+=i.qty});closeModal();commit(`已取消，${money(o.total)} 已退回餘額`)},
+  'o-done':el=>{const o=S.orders.find(x=>x.id===el.dataset.id);if(o.status!=='serving')return;o.status='done';const p=playerById(o.pid);if(p){p.orders++;}freePlayer(o.pid);commit(`${o.id} 已完成`)},
+  'o-start':el=>{const o=S.orders.find(x=>x.id===el.dataset.id);o.status='serving';o.startAt=Date.now();const p=playerById(o.pid);if(p)p.status='busy';commit(`${p?p.name:'陪玩'} 開始服務`)},
+  'o-deliver':el=>{const o=S.orders.find(x=>x.id===el.dataset.id);o.status='delivered';commit(`已送達 ${o.seat}`)},
+  rate:el=>{const o=S.orders.find(x=>x.id===el.dataset.id),p=playerById(o.pid);
+    openModal(`<h2>評價 ${esc(p.name)}</h2><form data-form="rate" novalidate><input type="hidden" name="oid" value="${o.id}"><input type="hidden" name="stars" id="rt-stars" value="5">
+    <div class="stars" role="radiogroup" aria-label="星等">${[1,2,3,4,5].map(i=>`<button type="button" class="on" data-act="star" data-i="${i}" aria-label="${i} 星">★</button>`).join('')}</div>
+    <label class="field" style="margin-top:10px">想說的話<textarea id="rt-text" name="text" maxlength="60" placeholder="例如：報點清楚，配合舒服"></textarea></label>
+    <div class="modal-actions"><button type="button" class="btn" data-act="close-modal">取消</button><button type="submit" class="btn primary">送出評價</button></div></form>`)},
+  star:el=>{const n=+el.dataset.i;$('#rt-stars').value=n;document.querySelectorAll('.stars button').forEach((b,i)=>b.classList.toggle('on',i<n))},
+  'ao-status':el=>{ui.aoStatus=el.dataset.id;render()},
+  assign:el=>assignForm(el.dataset.id),
+  'player-form':el=>playerForm(el.dataset.id),
+  'ask-del-player':el=>{const p=playerById(el.dataset.id);const busy=S.orders.some(o=>o.pid===p.id&&['assigned','serving'].includes(o.status));
+    if(busy){confirmBox('先處理進行中的訂單',`${esc(p.name)} 還有已派單或服務中的訂單，完成或改派後才能刪除。想暫停接單可以改成下架。`,'close-modal','','知道了',false);return}
+    confirmBox(`刪除 ${esc(p.name)}？`,'刪除後無法復原，歷史訂單會保留但顯示為已刪除。只想暫停接單的話，改成下架就好。','del-player',p.id,'刪除陪玩')},
+  'del-player':el=>{S.players=S.players.filter(p=>p.id!==el.dataset.id);closeModal();commit('已刪除陪玩')},
+  'member-form':()=>memberForm(),
+  adjust:el=>adjustForm(el.dataset.id),
+  'login-as':el=>{S.me=el.dataset.id;commit(`前台已切換為 ${memberById(S.me).nick}`)},
+  'product-form':el=>productForm(el.dataset.id),
+  restock:el=>{const p=productById(el.dataset.id);p.stock+=20;commit(`${p.name} 補貨 20，庫存 ${p.stock}`)},
+  'ask-del-product':el=>{const p=productById(el.dataset.id);confirmBox(`刪除 ${esc(p.name)}？`,'刪除後無法復原。只想暫時不賣的話，改成下架就好。','del-product',p.id,'刪除商品')},
+  'del-product':el=>{S.products=S.products.filter(p=>p.id!==el.dataset.id);delete S.cart[el.dataset.id];closeModal();commit('已刪除商品')},
+  'tier-add':()=>{readTiers(false);S.tiers.push({pay:(Math.max(0,...S.tiers.map(t=>t.pay))||100)*2,bonus:0});render()},
+  'tier-del':el=>{readTiers(false);if(S.tiers.length<=1){$('#tf-err').textContent='至少保留一個檔位。';return}S.tiers.splice(+el.dataset.i,1);render()},
+  'ask-reset':()=>confirmBox('還原示範資料？','你新增或修改的陪玩、會員、商品、訂單和流水都會清掉，換回一組新的示範資料。','do-reset','','還原'),
+  'do-reset':()=>{S=seed();save();closeModal();ui.tierSel=1;render();toast('已還原示範資料')}
+};
+function readTiers(strict){
+  const next=S.tiers.map((t,i)=>({pay:parseFloat($('#tp-'+i)?.value),bonus:parseFloat($('#tb-'+i)?.value)}));
+  const bad=next.find(t=>!(t.pay>0)||!(t.bonus>=0));
+  if(bad){if(strict)$('#tf-err').textContent='每個檔位的充值金額要大於 0，贈送不能是負數。';return false}
+  S.tiers=next;return true;
+}
+
+/* ========= 表單 ========= */
+const F={
+  'play-order':form=>{
+    const c=calcPlay(form), m=me();
+    if(c.p.status==='offline'){$('#o-err').textContent='這位陪玩剛下線了，換一位試試。';return}
+    if(m.balance<c.total){lowBalance('o-err',c.total);return}
+    const t=Date.now();
+    const o={id:nextId('PW'),type:'play',mid:m.id,pid:c.p.id,game:c.g.id,qty:c.qty,unit:c.p.price,disc:c.lv.disc,total:c.total,status:'assigned',t,seat:form.seat.value,note:(form.note.value.trim()+(form.when.value!=='0'?`（預約 ${form.when.value} 分鐘後開始）`:'')).trim(),rated:false};
+    S.orders.unshift(o);charge(m,c.total,o.id,'陪玩下單');closeModal();save();render();toast(`下單成功，${c.p.name} 會到 ${o.seat} 找你`);
+  },
+  'dispatch-order':form=>{
+    const c=calcDispatch(form), m=me();
+    if(m.balance<c.total){lowBalance('d-err',c.total);return}
+    const o={id:nextId('PW'),type:'play',mid:m.id,pid:null,game:c.g.id,qty:c.qty,unit:c.g.base,disc:c.lv.disc,total:c.total,status:'pending',t:Date.now(),seat:form.seat.value,rankReq:form.rank.value,genderReq:form.gender.value,note:form.note.value.trim(),rated:false};
+    S.orders.unshift(o);charge(m,c.total,o.id,'派單需求');closeModal();save();render();toast('已送出，店長派單後會通知你');
+  },
+  assign:form=>{const pid=form.querySelector('input[name=pid]:checked')?.value;if(!pid){$('#as-err').textContent='請選一位在線的陪玩。';return}
+    const o=S.orders.find(x=>x.id===form.oid.value);o.pid=pid;o.status='assigned';closeModal();commit(`已派給 ${playerById(pid).name}`)},
+  rate:form=>{const o=S.orders.find(x=>x.id===form.oid.value),p=playerById(o.pid),st=+form.stars.value;
+    p.rating=Math.round(((p.rating*(p.ratingCount||0))+st)/((p.ratingCount||0)+1)*100)/100;p.ratingCount=(p.ratingCount||0)+1;
+    p.reviews=[...(p.reviews||[]),{who:me().nick,stars:st,text:form.text.value.trim()||'沒有留言'}];o.rated=true;closeModal();commit('感謝評價')},
+  player:form=>{
+    const name=form.name.value.trim(), price=parseFloat(form.price.value), voice=parseInt(form.voice.value);
+    const games=GAMES.filter(g=>form['g-'+g.id].checked).map(g=>({g:g.id,rank:form['r-'+g.id].value}));
+    if(!name){$('#pf-err').textContent='請填暱稱。';return}
+    if(!(price>0)){$('#pf-err').textContent='單價要大於 0。';return}
+    if(!games.length){$('#pf-err').textContent='至少勾選一款遊戲。';return}
+    const data={name,gender:form.gender.value,price:r2(price),status:form.status.value,voice:Math.max(3,Math.min(60,voice||10)),tags:form.tags.value.split(/[\s,，、]+/).filter(Boolean).slice(0,5),bio:form.bio.value.trim(),games,listed:form.listed.checked};
+    if(form.id.value){Object.assign(playerById(form.id.value),data);closeModal();commit('已儲存')}
+    else{const id='p'+Date.now().toString(36);S.players.unshift({id,...data,rating:5,ratingCount:0,orders:0,reviews:[],hue:Math.floor(Math.random()*360)});closeModal();commit(`已新增 ${name}`)}
+  },
+  member:form=>{const nick=form.nick.value.trim(), phone=form.phone.value.trim(), gift=parseFloat(form.gift.value)||0;
+    if(!nick){$('#mf-err').textContent='請填暱稱。';return}
+    if(!/^1\d{10}$/.test(phone)){$('#mf-err').textContent='手機號要是 1 開頭的 11 位數字。';return}
+    if(gift<0){$('#mf-err').textContent='贈送餘額不能是負數。';return}
+    const m={id:'m'+Date.now().toString(36),nick,phone:phone.slice(0,3)+'****'+phone.slice(7),balance:r2(gift),totalRecharge:0,totalSpend:0,joined:Date.now(),lvOverride:null};
+    S.members.push(m);if(gift)S.ledger.unshift({id:nextId('LS'),mid:m.id,type:'adjust',amount:gift,t:Date.now(),ref:'',note:'開卡贈送',after:m.balance});closeModal();commit(`已新增會員 ${nick}`)},
+  adjust:form=>{const m=memberById(form.id.value), amt=parseFloat(form.amt.value), dir=+form.dir.value;
+    if(!(amt>0)){$('#ad-err').textContent='請輸入大於 0 的金額。';return}
+    if(dir<0&&amt>m.balance){$('#ad-err').textContent=`最多只能扣 ${money(m.balance)}。`;return}
+    m.balance=r2(m.balance+dir*amt);S.ledger.unshift({id:nextId('LS'),mid:m.id,type:'adjust',amount:dir*amt,t:Date.now(),ref:'',note:form.note.value.trim()||'後台調整',after:m.balance});closeModal();commit(`${m.nick} 餘額已${dir>0?'增加':'扣減'} ${money(amt)}`)},
+  product:form=>{const name=form.name.value.trim(), price=parseFloat(form.price.value), stock=parseInt(form.stock.value);
+    if(!name){$('#gf-err').textContent='請填商品名稱。';return}
+    if(!(price>0)){$('#gf-err').textContent='售價要大於 0。';return}
+    if(!(stock>=0)){$('#gf-err').textContent='庫存不能是負數。';return}
+    const data={name,cat:form.cat.value,price:r2(price),stock,desc:form.desc.value.trim(),listed:form.listed.checked};
+    if(form.id.value){Object.assign(productById(form.id.value),data);closeModal();commit('已儲存')}else{S.products.push({id:'g'+Date.now().toString(36),...data});closeModal();commit(`已新增 ${name}`)}},
+  tiers:()=>{if(!readTiers(true))return;S.tiers.sort((a,b)=>a.pay-b.pay);commit('檔位已儲存')}
+};
+
+/* ========= 事件 ========= */
+document.addEventListener('click',e=>{
+  if(e.target.id==='modal'){closeModal();return}
+  const el=e.target.closest('[data-act]');if(!el||el.disabled)return;
+  const a=A[el.dataset.act];if(a){if(el.tagName==='A'&&el.dataset.act==='close-modal'){closeModal();return}e.preventDefault();a(el)}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!$('#modal').hidden)closeModal();
+  if((e.key==='Enter'||e.key===' ')&&e.target.classList?.contains('pcard')){e.preventDefault();playerDetail(e.target.dataset.id)}
+});
+document.addEventListener('change',e=>{
+  const el=e.target, k=el.dataset?.change;if(!k)return;
+  if(k.startsWith('f-')){ui.f[k.slice(2)]=el.value;render();$('#'+el.id)?.focus();return}
+  if(k==='me'){S.me=el.value;save();render();toast(`目前會員：${me().nick}`);return}
+  if(k==='ao-type'){ui.aoType=el.value;render();return}
+  if(k==='ledger-type'){ui.ledgerType=el.value;$('#l-rows').innerHTML=ledgerRows();return}
+  if(k==='p-status'){const p=playerById(el.dataset.id);p.status=el.value;commit(`${p.name} 狀態改為${P_ST[p.status]}`);return}
+  if(k==='p-listed'){const p=playerById(el.dataset.id);p.listed=el.checked;commit(`${p.name} 已${p.listed?'上架':'下架'}`);return}
+  if(k==='g-listed'){const p=productById(el.dataset.id);p.listed=el.checked;commit(`${p.name} 已${p.listed?'上架':'下架'}`);return}
+  if(k==='m-level'){const m=memberById(el.dataset.id);m.lvOverride=el.value===''?null:+el.value;commit(`${m.nick} 等級為${levelOf(m).name}`);return}
+  if(k==='d-game'){const g=gameOf(el.value);$('#d-rank').innerHTML='<option>不限</option>'+(g.ranks[0]==='不限'?'':g.ranks.map(x=>`<option>${x}以上</option>`).join(''));updateDispatchSum();return}
+});
+document.addEventListener('input',e=>{
+  const el=e.target, form=el.closest('form');
+  if(form?.dataset.live==='play-sum')updatePlaySum();
+  if(form?.dataset.live==='dispatch-sum')updateDispatchSum();
+  const k=el.dataset?.input;
+  if(k==='w-custom'){const has=parseFloat(el.value)>0;document.querySelectorAll('.tier').forEach((b,i)=>b.classList.toggle('on',!has&&i===ui.tierSel));$('#w-pay').textContent=payLabel();$('#w-err').textContent=''}
+  if(k==='ao-q'){ui.aoQ=el.value;$('#ao-rows').innerHTML=aoRows()}
+  if(k==='mq'){ui.memberQ=el.value;$('#m-rows').innerHTML=memberRows()}
+  if(k==='lq'){ui.ledgerQ=el.value;$('#l-rows').innerHTML=ledgerRows()}
+});
+document.addEventListener('submit',e=>{const f=e.target.dataset.form;if(F[f]){e.preventDefault();F[f](e.target)}});
+window.addEventListener('hashchange',()=>{closeModal();render();window.scrollTo(0,0)});
+
+load();render();
+</script>
